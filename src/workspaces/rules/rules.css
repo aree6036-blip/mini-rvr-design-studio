@@ -1,0 +1,17 @@
+.rules-ws { display: flex; flex-direction: column; gap: 8px; }
+.rules-ws .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 12px; }
+.rules-ws .nf { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rules-ws .nf .in { display: flex; align-items: center; gap: 5px; }
+.rules-ws .nf .in input, .rules-ws .nf .in select { flex: 1; min-width: 0; }
+.rules-ws .unit { color: var(--text-3); font-size: 0.82em; white-space: nowrap; min-width: 34px; }
+.rules-ws .rules-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px; align-items: start; }
+.rules-ws .sec h4 { margin: 0 0 6px; font-size: 0.95em; }
+.rules-ws .sec { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); padding: 8px 10px; }
+.rules-ws .formula { font-family: var(--mono); font-size: 0.82em; color: var(--text-2); }
+.rules-ws .ov { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 600; }
+.rules-ws .inh { color: var(--text-3); }
+.rules-ws td.num, .rules-ws th.num { text-align: right; }
+.rules-ws .tgt input, .rules-ws .tgt select { width: 100%; min-width: 0; }
+.rules-ws .scn-cols { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 10px; align-items: start; }
+@media (max-width: 1100px) { .rules-ws .rules-cols, .rules-ws .scn-cols { grid-template-columns: 1fr; } }
+.rules-ws > * { flex-shrink: 0; }
