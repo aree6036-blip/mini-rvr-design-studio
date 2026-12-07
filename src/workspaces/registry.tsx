@@ -11,6 +11,7 @@
  *   /passives/:id?         Passive Designer
  *   /classes/:id?          Class Builder; /classes/:id/mastery expanded mastery workspace
  *   /weapons/:id?          Weapon Designer
+ *   /builds/:id?           Player Preview (saved player builds)
  *   /balance               Balance Lab
  *   /compare               Comparisons
  *   /versions              Versions and Experiments
@@ -20,7 +21,7 @@
  *   /settings              Settings
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { BookOpen, CircleDot, LayoutDashboard, Swords, LifeBuoy, Settings, type LucideIcon } from 'lucide-react';
+import { BookOpen, CircleDot, Gamepad2, LayoutDashboard, Shield, Swords, LifeBuoy, Settings, Sword, type LucideIcon } from 'lucide-react';
 
 export interface WorkspaceDef {
   path: string;
@@ -37,6 +38,9 @@ export const WORKSPACES: WorkspaceDef[] = [
   { path: '/research', label: 'Research Library', icon: BookOpen, section: 'research', element: lazy(() => import('./research/ResearchWorkspace')) },
   { path: '/abilities', label: 'Abilities', icon: Swords, section: 'design', element: lazy(() => import('./abilities/AbilitiesWorkspace')), subroutes: ['/abilities/:id'] },
   { path: '/passives', label: 'Passives', icon: CircleDot, section: 'design', element: lazy(() => import('./passives/PassivesWorkspace')), subroutes: ['/passives/:id'] },
+  { path: '/classes', label: 'Class Builder', icon: Shield, section: 'design', element: lazy(() => import('./classes/ClassesWorkspace')), subroutes: ['/classes/:id', '/classes/:id/mastery'] },
+  { path: '/weapons', label: 'Weapon Sets', icon: Sword, section: 'design', element: lazy(() => import('./weapons/WeaponsWorkspace')), subroutes: ['/weapons/:id'] },
+  { path: '/builds', label: 'Player Preview', icon: Gamepad2, section: 'design', element: lazy(() => import('./builds/BuildsWorkspace')), subroutes: ['/builds/:id'] },
   { path: '/backup', label: 'Backup & Recovery', icon: LifeBuoy, section: 'data', element: lazy(() => import('./backup/BackupWorkspace')) },
   { path: '/settings', label: 'Settings', icon: Settings, section: 'data', element: lazy(() => import('./settings/SettingsWorkspace')) },
 ];

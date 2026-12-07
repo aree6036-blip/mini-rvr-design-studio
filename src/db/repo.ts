@@ -294,11 +294,11 @@ function reIdNested<T extends Ability | Passive>(e: T): T {
 }
 
 /** Plain duplicate (no variant relation). */
-export async function duplicateEntity<T extends DesignEntity>(e: T, db: StudioDB = getDb()): Promise<T> {
-  let copy = copyBase(e, `${e.name} (copy)`, null);
+export async function duplicateEntity<T extends DesignEntity>(e: T, db: StudioDB = getDb(), opts: { variant?: boolean; name?: string } = {}): Promise<T> {
+  let copy = copyBase(e, opts.name ?? `${e.name} (${opts.variant ? 'variant' : 'copy'})`, opts.variant ? e.id : null);
   if (copy.kind === 'ability' || copy.kind === 'passive') copy = reIdNested(copy as Ability | Passive) as T;
   if (copy.kind === 'class') copy = { ...copy, masteryPaths: (copy as ClassDesign).masteryPaths.map((p) => ({ ...p, id: newId('mpt') })) } as T;
-  await write(`Duplicate ${e.name}`, async (w) => {
+  await write(`${opts.variant ? 'Create variant of' : 'Duplicate'} ${e.name}`, async (w) => {
     await w.put(TABLE_FOR_KIND[e.kind], copy);
     if (copy.kind === 'class') {
       // Keep weapon compatibility for the copied class.

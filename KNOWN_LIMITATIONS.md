@@ -17,3 +17,7 @@
 - Copy properties copies whole groups (timing, targeting, ...), not individual fields.
 - Multi-record Adapt is capped at 12 source records per definition.
 - The archive's "472 RoR tactics" count = 256 career tactics + 216 mastery tactics; the "passive" kind for RoR additionally includes 24 career mechanics and 22 renown abilities (518).
+- Pressing Ctrl+Z within a fraction of a second of an edit can undo the previous step instead, because the newest edit is still saving (the Undo button tooltip names the step it will undo).
+- The Mastery Builder's player preview is a sandbox; it is only stored when you press "Save as build" (saved builds live in Player Preview).
+- Swapping mastery path order keeps builds' points per position, so a saved build's allocation follows the position, not the path.
+- Changing a build's class clears its class abilities, mastery actives and weapon sets.

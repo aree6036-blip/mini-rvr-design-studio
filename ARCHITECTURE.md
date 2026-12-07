@@ -38,6 +38,12 @@ Data folder default: `%USERPROFILE%\MiniRvRDesignStudio` (override `MRVR_DATA_DI
 | `src/workspaces/research/` | Research Library: filters, table/cards/families/shortlists/compare views, inspector + annotation editor |
 | `src/workspaces/designer/` | Shared designer kit: `useEntityEditor` (autosave / shared-draft / locked model), `DesignerFrame` (library + persisted editor tabs), effects editor, header/classification/sources/description/validation/usage parts, balance panels |
 | `src/workspaces/abilities/`, `src/workspaces/passives/` | Ability and Passive designers |
+| `src/domain/classEdit.ts` | Pure class-structure operations: slot keys, active/passive type rules, assign/clear/move, path copy/clear/swap, structure repair, archetype templates, weapon compatibility |
+| `src/db/classOps.ts` | Multi-record class/weapon/build writes as single undo steps: `saveClass` (keeps builds legal), `adaptIntoSlot`, `createInSlot`, weapon slot ops, `toggleCompat`, `saveBuild` |
+| `src/workspaces/designer/useAutosave.ts` | Optimistic autosave for classes/weapons/builds; `apply()` runs multi-record writes behind pending saves |
+| `src/workspaces/classes/` | Class Builder + Mastery Builder: `dnd.tsx` (BuilderDnd, SlotView), `LibraryPanel` (abilities/passives/research drag sources), `Inspector`, `Picker`, `MasteryColumns` |
+| `src/workspaces/weapons/` | Weapon set designer + compatibility matrix |
+| `src/workspaces/builds/` | Player Preview workspace and the shared `PlayerPreviewPanel` (also used in the Mastery Builder) |
 | `src/db/workspace.ts` | Workspace init, backup payload export/validate/restore, migrations |
 | `src/services/api.ts` | Service client |
 | `src/services/backup.ts` | Auto backup scheduler + status store |

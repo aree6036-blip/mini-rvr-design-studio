@@ -25,6 +25,15 @@ Read `AGENTS.md`, `ARCHITECTURE.md`, then the files you will build on: `src/doma
 - Layout: `.workspace` (padded scroll) or `.workspace.flush` + react-resizable-panels (`Group`/`Panel`/`Separator` in v4 — check the installed API) for multi-panel.
 - Add a Playwright spec per workspace in `tests/e2e/` that clicks every visible control.
 
+## Done in checkpoint 3 (DS-M3, DS-M4)
+Class Builder `/classes`, `/classes/:id`, `/classes/:id/mastery` (`src/workspaces/classes/`), Weapon sets `/weapons/:id` + compatibility matrix (`src/workspaces/weapons/`), Player Preview `/builds/:id` (`src/workspaces/builds/`). Reuse in later threads:
+- `PlayerPreviewPanel` and saved `PlayerBuild`s for the Balance Lab (build's `scenarioId`, enabled passives via `activePassiveIds`).
+- `classEdit.ts` / `classOps.ts` for any class mutation (keeps builds legal, single undo step).
+- `useAutosave(entity, saver)` + `apply()` for any other non-shared entity editor.
+- `BuilderDnd` + `SlotView` + `LibraryPanel` if another workspace needs drag and drop from the library.
+- E2E drag helper in `tests/e2e/classes.spec.ts` (`drag()` waits 150 ms after drop because dnd-kit swallows the next click).
+- Screenshots: `/mnt/project-files/design-studio/screenshots/`.
+
 ## Done in checkpoint 2 (DS-M1, DS-M2)
 Research Library (`src/workspaces/research/`), Ability and Passive designers (`src/workspaces/abilities/`, `src/workspaces/passives/`) built on the shared designer kit in `src/workspaces/designer/`. Reuse these in the Class Builder:
 - `useEntityEditor(entity)` for any ability/passive quick edit (handles autosave, shared drafts, locking).
@@ -35,7 +44,7 @@ Research Library (`src/workspaces/research/`), Ability and Passive designers (`s
 
 ## Next tasks (suggested thread split)
 1. ~~Research Library + Ability/Passive Designers~~ (done).
-2. **Class Builder + Mastery + Weapons + Player Preview** (DS-M3, DS-M4).
+2. ~~Class Builder + Mastery + Weapons + Player Preview~~ (done).
 3. **Rules + Balance Lab + Comparisons + Coverage** (DS-M5, DS-M6 part 1).
 4. **Versions/Experiments + Import/Export + Handoff packages** (DS-M6 part 2, DS-M7).
 5. **Hardening + experimental Tank fixture E2E + PC install via Remote Control + final report** (DS-M8, DS-M9).

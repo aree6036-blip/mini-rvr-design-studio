@@ -280,7 +280,7 @@ export function UsageList({ usage }: { usage: Usage }) {
     ...usage.classes.map((c) => ({ key: `c${c.id}${c.where}`, label: `${c.name} · ${c.where}`, to: `/classes/${c.id}`, kind: 'Class' })),
     ...usage.weapons.map((w) => ({ key: `w${w.id}${w.slot}`, label: `${w.name} · slot ${w.slot}`, to: `/weapons/${w.id}`, kind: 'Weapon set' })),
     ...usage.passives.map((p) => ({ key: `p${p.id}${p.where}`, label: `${p.name} · ${p.where}`, to: `/passives/${p.id}`, kind: 'Passive' })),
-    ...usage.builds.map((b) => ({ key: `b${b.id}`, label: b.name, to: '', kind: 'Build' })),
+    ...usage.builds.map((b) => ({ key: `b${b.id}`, label: b.name, to: `/builds/${b.id}`, kind: 'Build' })),
   ];
   if (!rows.length) return <div className="small faint">Not used by any class, weapon set, passive or build yet.</div>;
   return (
@@ -289,7 +289,7 @@ export function UsageList({ usage }: { usage: Usage }) {
         {rows.map((r) => (
           <tr key={r.key}>
             <td className="muted nowrap">{r.kind}</td>
-            <td>{r.to && r.kind === 'Passive' ? <Link to={r.to}>{r.label}</Link> : r.label}</td>
+            <td>{r.to ? <Link to={r.to}>{r.label}</Link> : r.label}</td>
           </tr>
         ))}
       </tbody>

@@ -411,6 +411,7 @@ export function useContextMenu() {
   }, [menu]);
   const open = (e: React.MouseEvent, items: MenuItem[]) => {
     e.preventDefault();
+    e.stopPropagation(); // the opening click must not reach the window listener that closes the menu
     setMenu({ x: Math.min(e.clientX, window.innerWidth - 200), y: Math.min(e.clientY, window.innerHeight - items.length * 32 - 10), items });
   };
   const element = menu
