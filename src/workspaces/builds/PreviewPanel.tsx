@@ -112,7 +112,7 @@ export function PlayerPreviewPanel({ build, cls, abilities, passives, weapons, o
             const def = node.refId ? (node.slotType === 'active' ? abilities.get(node.refId) : passives.get(node.refId)) : undefined;
             const label = `${cls.masteryPaths[pi]!.name} rank ${node.rank}`;
             return (
-              <div className={`slot ${def ? 'filled' : ''}`} style={{ opacity: unlocked ? 1 : 0.45, minHeight: 30, padding: '3px 6px' }} aria-label={`${label}: ${def?.name ?? 'empty'}${unlocked ? ' (unlocked)' : ' (locked)'}`}>
+              <div className={`slot ${def ? 'filled' : ''} ${unlocked ? '' : 'locked'}`} style={{ minHeight: 30, padding: '3px 6px', cursor: 'default' }} aria-label={`${label}: ${def?.name ?? 'empty'}${unlocked ? ' (unlocked)' : ' (locked)'}`}>
                 {def ? <EntityIcon entity={def} size={18} /> : <span className={`aicon ${node.slotType === 'passive' ? 'passive' : ''}`} style={{ width: 18, height: 18, opacity: 0.3 }} />}
                 <span className="ellipsis grow small">{def?.name ?? `Empty ${node.slotType}`}</span>
                 {unlocked && def && node.slotType === 'active' && (

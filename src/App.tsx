@@ -1,10 +1,11 @@
 import { Suspense, useEffect, useState } from 'react';
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { PanelLeftClose, PanelLeftOpen, Redo2, Undo2, Moon, Sun, Search, ShieldCheck, ShieldAlert, ShieldQuestion, Gem } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, Redo2, Undo2, Moon, Sun, Search, Keyboard, ShieldCheck, ShieldAlert, ShieldQuestion, Gem } from 'lucide-react';
 import { WORKSPACES } from './workspaces/registry';
 import { ConfirmHost, ChoiceHost } from './ui/components';
 import { ToastHost, toast } from './ui/toast';
-import { installShortcuts, useShortcut } from './state/shortcuts';
+import { installShortcuts, setShortcutNavigator, useShortcut } from './state/shortcuts';
+import { ShortcutHelp } from './ui/ShortcutHelp';
 import { onUndoChange, redo, undo, undoState } from './db/repo';
 import { ageText, startAutoBackup, useBackupStatus, writeBackup } from './services/backup';
 import { bootstrap, type BootResult } from './services/bootstrap';
@@ -84,10 +85,16 @@ function BackupIndicator() {
 function Shell({ boot }: { boot: BootResult }) {
   const prefs = usePrefs();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [recovery, setRecovery] = useState(boot.recoveryAvailable);
   useShortcut('mod+k', () => setSearchOpen(true));
+  useShortcut('?', () => setHelpOpen((o) => !o));
   const loc = useLocation();
   const nav = useNavigate();
+  useEffect(() => {
+    setShortcutNavigator(nav);
+    return () => setShortcutNavigator(null);
+  }, [nav]);
   // Ctrl+Shift+S: the class builder and the Versions page handle it themselves; elsewhere open the create dialog in /versions.
   useShortcut('mod+shift+s', () => {
     if (loc.pathname.startsWith('/classes/') || loc.pathname.startsWith('/versions')) return false;
@@ -107,12 +114,15 @@ function Shell({ boot }: { boot: BootResult }) {
         <div className="brand">
           <Gem size={16} className="sigil" /> Mini RvR Design Studio
         </div>
-        <button className="ghost" style={{ minWidth: 260, justifyContent: 'flex-start', color: 'var(--text-3)' }} onClick={() => setSearchOpen(true)} aria-label="Global search">
+        <button className="ghost" style={{ minWidth: 260, justifyContent: 'flex-start', color: 'var(--text-3)' }} onClick={() => setSearchOpen(true)} aria-label="Search everything… Ctrl K">
           <Search size={14} /> Search everything… <span className="spacer" /> <kbd>Ctrl K</kbd>
         </button>
         <div className="spacer" />
         <UndoButtons />
         <BackupIndicator />
+        <button className="ghost icon" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={() => setHelpOpen(true)}>
+          <Keyboard size={16} />
+        </button>
         <button className="ghost icon" aria-label="Toggle theme" title="Toggle dark / light theme" onClick={() => setPrefValue('theme', prefs.theme === 'dark' ? 'light' : 'dark')}>
           {prefs.theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
         </button>
@@ -142,6 +152,7 @@ function Shell({ boot }: { boot: BootResult }) {
         </Suspense>
       </main>
       {searchOpen && <GlobalSearch onClose={() => setSearchOpen(false)} />}
+      {helpOpen && <ShortcutHelp onClose={() => setHelpOpen(false)} />}
       {recovery && <RecoveryPrompt candidate={recovery} onClose={() => setRecovery(null)} />}
       <ConfirmHost />
       <ChoiceHost />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Field, Panel, Select } from '@/ui/components';
 import { setPrefValue, usePrefs } from '@/state/prefs';
-import { SHORTCUT_HELP } from '@/state/shortcuts';
+import { ShortcutList } from '@/ui/ShortcutHelp';
 import { useResearchInfo } from '@/state/data';
 import { api, type ServiceStatus } from '@/services/api';
 import { APP_SCHEMA_VERSION } from '@/domain/types';
@@ -82,21 +82,7 @@ export default function SettingsWorkspace() {
           </Panel>
         </div>
         <Panel title="Keyboard shortcuts">
-          <table className="dt">
-            <tbody>
-              {SHORTCUT_HELP.map(([k, d]) => (
-                <tr key={k}>
-                  <td className="nowrap">
-                    <kbd>{k}</kbd>
-                  </td>
-                  <td>{d}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="tiny faint" style={{ marginTop: 6 }}>
-            Shortcuts other than Ctrl+S, Ctrl+K and Escape are ignored while typing, so text fields keep normal browser editing.
-          </p>
+          <ShortcutList />
         </Panel>
       </div>
     </div>

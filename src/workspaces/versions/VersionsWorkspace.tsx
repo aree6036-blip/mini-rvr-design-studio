@@ -450,7 +450,7 @@ function VersionsTab({ onOpenExperiment, newDialog, setNewDialog }: { onOpenExpe
         </button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 340px) 1fr', flex: 1, minHeight: 0 }}>
-        <div className="vlist" role="listbox" aria-label="Classes and snapshots" style={{ overflow: 'auto', borderRight: '1px solid var(--border)' }}>
+        <div className="vlist" role={visibleClasses.length ? 'listbox' : undefined} aria-label={visibleClasses.length ? 'Classes and snapshots' : undefined} style={{ overflow: 'auto', borderRight: '1px solid var(--border)' }}>
           {!visibleClasses.length && <div className="muted small" style={{ padding: 10 }}>No classes match.</div>}
           {visibleClasses.map((c) => {
             const list = snapsByClass.get(c.id) ?? [];
@@ -630,7 +630,7 @@ function ExperimentsTab() {
         <span className="tiny faint">Create experiments from the Versions tab (a class or a snapshot).</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 340px) 1fr', flex: 1, minHeight: 0 }}>
-        <div className="vlist" role="listbox" aria-label="Experiments" style={{ overflow: 'auto', borderRight: '1px solid var(--border)' }}>
+        <div className="vlist" role={list.length ? 'listbox' : undefined} aria-label={list.length ? 'Experiments' : undefined} style={{ overflow: 'auto', borderRight: '1px solid var(--border)' }}>
           {!list.length && <div className="muted small" style={{ padding: 10 }}>No experiments yet.</div>}
           {list.map((e) => (
             <div key={e.id} className={`vrow ${e.id === id ? 'sel' : ''}`} role="option" aria-selected={e.id === id} tabIndex={0} aria-label={`Experiment ${e.name}`} style={{ cursor: 'pointer', padding: '6px 8px', display: 'block' }} onClick={() => pick(e.id)} onKeyDown={(k) => (k.key === 'Enter' || k.key === ' ') && (k.preventDefault(), pick(e.id))}>

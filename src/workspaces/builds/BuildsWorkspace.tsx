@@ -9,7 +9,7 @@ import { duplicateEntity, removeEntity } from '@/db/repo';
 import { saveBuild } from '@/db/classOps';
 import { useAbilities, useBuilds, useClasses, usePassives, useScenarios, useWeapons } from '@/state/data';
 import { useViewState } from '@/state/prefs';
-import { Badge, Empty, Field, Select, TextInput, confirmAction } from '@/ui/components';
+import { Badge, Empty, rowKeys, Field, Select, TextInput, confirmAction } from '@/ui/components';
 import { SplitLayout, SplitPane } from '@/ui/split';
 import { attempt, toast } from '@/ui/toast';
 import { useAutosave } from '../designer/useAutosave';
@@ -58,7 +58,7 @@ export default function BuildsWorkspace() {
             {list.map((b) => {
               const errors = buildIssues(b, cMap.get(b.classId), wMap).filter((i) => i.severity === 'error').length;
               return (
-                <div key={b.id} className={`vrow ${b.id === id ? 'sel' : ''}`} onClick={() => nav(`/builds/${b.id}`)} data-build-id={b.id}>
+                <div key={b.id} className={`vrow ${b.id === id ? 'sel' : ''}`} onClick={() => nav(`/builds/${b.id}`)} {...rowKeys(() => nav(`/builds/${b.id}`))} aria-current={b.id === id ? 'true' : undefined} data-build-id={b.id}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="ellipsis">{b.name}</div>
                     <div className="tiny faint ellipsis">

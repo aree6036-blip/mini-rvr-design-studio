@@ -6,7 +6,7 @@ import type { Ability, ClassDesign, DesignStatus, Passive, WeaponSet } from '@/d
 import { ARCHETYPES, DESIGN_STATUSES, DESIGN_STATUS_LABELS } from '@/domain/types';
 import { useClasses, useWeapons } from '@/state/data';
 import { useViewState } from '@/state/prefs';
-import { Badge, Checkbox, Empty, SearchBox, Select, StatusBadge } from '@/ui/components';
+import { Badge, Checkbox, Empty, SearchBox, Select, StatusBadge, rowKeys } from '@/ui/components';
 import { EntityIcon } from '@/ui/icons';
 import { SplitLayout, SplitPane } from '@/ui/split';
 import { hasDraft, useDraftVersion } from './useEntityEditor';
@@ -127,7 +127,7 @@ export function DesignerFrame<T extends Def>({ kind, items, currentId, categorie
               </Empty>
             )}
             {list.map((x) => (
-              <div key={x.id} className={`vrow ${x.id === currentId ? 'sel' : ''}`} onClick={() => nav(pathFor(x))} data-entity-id={x.id}>
+              <div key={x.id} className={`vrow ${x.id === currentId ? 'sel' : ''}`} onClick={() => nav(pathFor(x))} {...rowKeys(() => nav(pathFor(x)))} aria-current={x.id === currentId ? 'true' : undefined} data-entity-id={x.id}>
                 <EntityIcon entity={x} size={22} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="ellipsis">
@@ -147,15 +147,17 @@ export function DesignerFrame<T extends Def>({ kind, items, currentId, categorie
           </div>
         </SplitPane>
         <SplitPane id="editor" defaultSize={76} minSize={40}>
-          <div className="editor-tabs" role="tablist" aria-label="Open editors">
+          <div className="editor-tabs" role="group" aria-label="Open editors">
             {tabs
               .map((t) => byId.get(t))
               .filter((x): x is T => !!x)
               .map((x) => (
-                <div key={x.id} role="tab" aria-selected={x.id === currentId} className={`editor-tab ${x.id === currentId ? 'active' : ''}`} onClick={() => nav(pathFor(x))} onAuxClick={(e) => e.button === 1 && closeTab(x.id)}>
-                  <EntityIcon entity={x} size={16} />
-                  <span className="ellipsis">{x.name}</span>
-                  {hasDraft(x.id) && <span className="changed">•</span>}
+                <div key={x.id} className={`editor-tab ${x.id === currentId ? 'active' : ''}`} onAuxClick={(e) => e.button === 1 && closeTab(x.id)}>
+                  <button type="button" className="etab-main" aria-current={x.id === currentId ? 'page' : undefined} onClick={() => nav(pathFor(x))}>
+                    <EntityIcon entity={x} size={16} />
+                    <span className="ellipsis">{x.name}</span>
+                    {hasDraft(x.id) && <span className="changed" aria-label="unsaved changes">•</span>}
+                  </button>
                   <button aria-label={`Close ${x.name}`} onClick={(e) => { e.stopPropagation(); closeTab(x.id); }}>
                     <X size={12} />
                   </button>

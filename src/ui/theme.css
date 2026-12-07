@@ -24,11 +24,11 @@
   --border-strong: #454953;
   --text: #e4e4e7;
   --text-2: #a9adb7;
-  --text-3: #7d828d;
+  --text-3: #a1a6b1;
   --accent: #c9a45c; /* muted gold */
   --accent-2: #8f7440;
   --accent-text: #17181b;
-  --danger: #e06c6c;
+  --danger: #e87f7f;
   --warn: #e0b04f;
   --ok: #5fbf7f;
   --info: #6aa6e0;
@@ -48,12 +48,12 @@
   --border-strong: #bdb8ad;
   --text: #1e1f22;
   --text-2: #4d5058;
-  --text-3: #767a83;
-  --accent: #8a6a24;
+  --text-3: #565a63;
+  --accent: #765818;
   --accent-2: #b38f45;
   --accent-text: #ffffff;
   --danger: #b83a3a;
-  --warn: #9a6a00;
+  --warn: #7a5600;
   --ok: #24803f;
   --info: #2c69a8;
   --focus: #8a6a24;
@@ -133,6 +133,7 @@ button.ghost:hover:not(:disabled) { background: var(--row-hover); border-color: 
 button.icon { padding: 4px; min-width: 28px; justify-content: center; }
 button.small { min-height: 24px; padding: 2px 7px; font-size: 0.92em; }
 button.active, button[aria-pressed='true'] { background: var(--sel); border-color: var(--accent-2); }
+button.primary.active, button.primary[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent-text); }
 input, select, textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 4px 7px; min-height: 28px; min-width: 0; }
 input[type='checkbox'], input[type='radio'] { min-height: auto; accent-color: var(--accent); }
 input:disabled, select:disabled, textarea:disabled { opacity: 0.6; }
@@ -196,9 +197,10 @@ table.dt td.num, table.dt th.num { text-align: right; font-variant-numeric: tabu
 .tab:hover:not(:disabled) { background: none; color: var(--text); border-color: transparent; border-bottom-color: var(--border-strong); }
 .tab.active { color: var(--text); border-bottom-color: var(--accent); }
 .editor-tabs { display: flex; gap: 2px; background: var(--bg-2); border-bottom: 1px solid var(--border); overflow-x: auto; min-height: 32px; }
-.editor-tab { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-right: 1px solid var(--border); color: var(--text-2); cursor: pointer; white-space: nowrap; max-width: 220px; }
+.editor-tab { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-right: 1px solid var(--border); color: var(--text-2); cursor: default; white-space: nowrap; max-width: 220px; }
 .editor-tab.active { background: var(--panel); color: var(--text); box-shadow: inset 0 2px 0 var(--accent); }
-.editor-tab button { min-height: 0; padding: 0 2px; border: 0; background: none; }
+.editor-tab button { min-height: 0; padding: 0 2px; border: 0; background: none; color: inherit; }
+.editor-tab .etab-main { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 2px 4px; }
 
 /* Dialog */
 .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: flex-start; justify-content: center; padding-top: 8vh; z-index: 50; }
@@ -235,6 +237,8 @@ table.dt td.num, table.dt th.num { text-align: right; font-variant-numeric: tabu
 /* Slots (class builder, hotbar) */
 .slot { display: flex; align-items: center; gap: 7px; padding: 5px 7px; border: 1px dashed var(--border-strong); border-radius: var(--radius); min-height: 38px; background: var(--bg); cursor: pointer; min-width: 0; }
 .slot.filled { border-style: solid; background: var(--panel-2); }
+.slot.locked { border-style: dotted; color: var(--text-2); }
+.slot.locked .aicon, .slot.locked svg { opacity: 0.55; }
 .slot.selected { box-shadow: 0 0 0 2px var(--accent); }
 .slot .slot-num { font-size: 0.8em; color: var(--text-3); width: 16px; text-align: right; flex: none; }
 .hotbar { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }

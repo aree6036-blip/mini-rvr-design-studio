@@ -18,7 +18,7 @@ import { useAbilities, useAnnotations, useClasses, usePassives, useWeapon, useWe
 import { useResearch } from '@/state/research';
 import { useViewState } from '@/state/prefs';
 import { useShortcut } from '@/state/shortcuts';
-import { Badge, Checkbox, Empty, Field, QuantityInput, SearchBox, Select, StatusBadge, Tabs, TextArea, TextInput, confirmAction } from '@/ui/components';
+import { Badge, Checkbox, Empty, Field, QuantityInput, SearchBox, Select, StatusBadge, Tabs, TextArea, TextInput, confirmAction, rowKeys } from '@/ui/components';
 import { SplitLayout, SplitPane } from '@/ui/split';
 import { attempt, toast } from '@/ui/toast';
 import { usageCounts } from '../designer/DesignerFrame';
@@ -85,7 +85,7 @@ export default function WeaponsWorkspace() {
             <div className="vlist lib-list" style={{ flex: 1, overflow: 'auto' }} aria-label="Weapon set library">
               {list.length === 0 && <Empty title={weapons.length ? 'No matches' : 'No weapon sets yet'}>{weapons.length ? 'Change the filters.' : 'Create one with New weapon set.'}</Empty>}
               {list.map((w) => (
-                <div key={w.id} className={`vrow ${w.id === id ? 'sel' : ''}`} onClick={() => nav(`/weapons/${w.id}`)} data-weapon-id={w.id}>
+                <div key={w.id} className={`vrow ${w.id === id ? 'sel' : ''}`} onClick={() => nav(`/weapons/${w.id}`)} {...rowKeys(() => nav(`/weapons/${w.id}`))} aria-current={w.id === id ? 'true' : undefined} data-weapon-id={w.id}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="ellipsis">{w.name}</div>
                     <div className="tiny faint ellipsis">

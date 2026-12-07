@@ -68,11 +68,13 @@ export function SlotView({ slot, accepts, def, missing, label, num, selected, di
       }}
       {...drag.listeners}
       {...drag.attributes}
-      role="button"
+      role="group"
+      aria-roledescription="slot"
       tabIndex={0}
       aria-disabled={disabled || undefined}
       aria-label={`${label}: ${def ? def.name : missing ? 'missing definition' : 'empty'}`}
-      aria-pressed={selected}
+      aria-pressed={undefined}
+      aria-current={selected ? 'true' : undefined}
       data-slot={slot}
       className={`slot droppable ${filled ? 'filled' : ''} ${selected ? 'selected' : ''} ${drop.isOver ? (reject ? 'reject' : 'over') : ''} ${drag.isDragging ? 'dragging' : ''}`}
       onClick={onSelect}

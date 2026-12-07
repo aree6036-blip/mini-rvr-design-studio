@@ -428,3 +428,17 @@ export function useContextMenu() {
     : null;
   return { open, element };
 }
+
+/** Keyboard access for a clickable list row: focusable, Enter or Space activates (only when the row itself has focus). */
+export function rowKeys(activate: () => void) {
+  return {
+    tabIndex: 0,
+    onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+      if (e.target !== e.currentTarget) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activate();
+      }
+    },
+  };
+}

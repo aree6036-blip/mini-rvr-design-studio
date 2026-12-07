@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Plus, Star, Trash2, X } from 'lucide-react';
 import type { MechanicFamily, ResearchAnnotation, ResearchEntry, Shortlist } from '@/domain/types';
 import { effFamilies, effPrimary, effTags, sourceQuantities, type SortKey } from '@/domain/researchFilter';
 import { annotate, createCustomFamily, createShortlist, deleteCustomFamily, deleteShortlist, updateCustomFamily, updateShortlist } from '@/db/annotations';
-import { Badge, Empty, Field, TextArea, TextInput, confirmAction } from '@/ui/components';
+import { Badge, Empty, Field, TextArea, TextInput, confirmAction, rowKeys } from '@/ui/components';
 import { AbilityIcon } from '@/ui/icons';
 import { attempt } from '@/ui/toast';
 import { verificationTone } from './Inspector';
@@ -38,8 +38,8 @@ export function ResultsTable({ list, annotations, adapted, selectedId, checked, 
   );
   const allChecked = list.length > 0 && list.every((e) => checked.has(e.id));
   return (
-    <div className="rtable" role="grid" aria-rowcount={list.length} aria-label="Research results">
-      <div className="rrow rhead" style={{ gridTemplateColumns: COLS }} role="row">
+    <div className="rtable" role="group" aria-label="Research results">
+      <div className="rrow rhead" style={{ gridTemplateColumns: COLS }}>
         <input type="checkbox" aria-label="Select all results" checked={allChecked} onChange={(e) => list.forEach((x) => onCheck(x.id, e.target.checked))} />
         <span />
         {head('name', 'Name')}
@@ -75,8 +75,7 @@ export function ResultsTable({ list, annotations, adapted, selectedId, checked, 
             return (
               <div
                 key={e.id}
-                role="row"
-                aria-selected={e.id === selectedId}
+                aria-current={e.id === selectedId ? 'true' : undefined}
                 className={`rrow ${e.id === selectedId ? 'sel' : ''} ${e._retired ? 'retired' : ''}`}
                 style={{ gridTemplateColumns: COLS, position: 'absolute', top: 0, left: 0, right: 0, transform: `translateY(${it.start}px)`, height: it.size }}
                 onClick={() => onSelect(e.id)}
@@ -140,7 +139,7 @@ export function CardsView({ list, annotations, adapted, selectedId, checked, onS
               const a = annotations.get(e.id);
               const nums = sourceQuantities(e).filter((x) => x.value !== null).slice(0, 4);
               return (
-                <div key={e.id} className={`card rcard ${e.id === selectedId ? 'sel' : ''}`} onClick={() => onSelect(e.id)} data-rid={e.id} role="button" tabIndex={0} onKeyDown={(k) => k.key === 'Enter' && onSelect(e.id)}>
+                <div key={e.id} className={`card rcard ${e.id === selectedId ? 'sel' : ''}`} onClick={() => onSelect(e.id)} data-rid={e.id} aria-current={e.id === selectedId ? 'true' : undefined} tabIndex={0} onKeyDown={(k) => k.key === 'Enter' && onSelect(e.id)}>
                   <div className="row nowrap" style={{ gap: 6 }}>
                     <input type="checkbox" aria-label={`Select ${e.original_name}`} checked={checked.has(e.id)} onClick={(ev) => ev.stopPropagation()} onChange={(ev) => onCheck(e.id, ev.target.checked)} />
                     <AbilityIcon kind="research" size={20} />
@@ -179,7 +178,7 @@ function MemberList({ list, selectedId, onSelect, onRemove, removeLabel }: { lis
   return (
     <div className="col" style={{ gap: 0 }}>
       {list.map((e) => (
-        <div key={e.id} className={`vrow ${e.id === selectedId ? 'sel' : ''}`} onClick={() => onSelect(e.id)} data-rid={e.id}>
+        <div key={e.id} className={`vrow ${e.id === selectedId ? 'sel' : ''}`} onClick={() => onSelect(e.id)} {...rowKeys(() => onSelect(e.id))} aria-current={e.id === selectedId ? 'true' : undefined} data-rid={e.id}>
           <span className={e.kind === 'active' ? 'k-class' : 'k-passive'}>{e.kind === 'active' ? '■' : '●'}</span>
           <span className="ellipsis" style={{ flex: 1 }}>{e.original_name}</span>
           <span className="tiny muted ellipsis" style={{ maxWidth: 220 }}>
@@ -217,12 +216,12 @@ export function FamilyView({ list, families, annotations, selectedId, onSelect }
             <Plus size={12} /> Create
           </button>
         </div>
-        <div className={`vrow ${famId === '__none' ? 'sel' : ''}`} onClick={() => setFamId('__none')}>
+        <div className={`vrow ${famId === '__none' ? 'sel' : ''}`} onClick={() => setFamId('__none')} {...rowKeys(() => setFamId('__none'))} aria-current={famId === '__none' ? 'true' : undefined}>
           <span style={{ flex: 1 }}>No family assigned</span>
           <Badge tone="warn">{unassigned.length}</Badge>
         </div>
         {sorted.map((f) => (
-          <div key={f.id} className={`vrow ${famId === f.id ? 'sel' : ''}`} onClick={() => setFamId(f.id)} title={f.description}>
+          <div key={f.id} className={`vrow ${famId === f.id ? 'sel' : ''}`} onClick={() => setFamId(f.id)} {...rowKeys(() => setFamId(f.id))} aria-current={famId === f.id ? 'true' : undefined} title={f.description}>
             <span className="ellipsis" style={{ flex: 1 }}>{f.name}</span>
             {f.origin === 'custom' && <Badge tone="accent">custom</Badge>}
             <span className="tiny muted">{members.get(f.id)?.length ?? 0}</span>
@@ -301,7 +300,7 @@ export function ShortlistView({ list, shortlists, annotations, selectedId, onSel
         </div>
         {shortlists.length === 0 && <div className="small faint" style={{ padding: 8 }}>No shortlists yet.</div>}
         {shortlists.map((s) => (
-          <div key={s.id} className={`vrow ${sid === s.id ? 'sel' : ''}`} onClick={() => setSid(s.id)}>
+          <div key={s.id} className={`vrow ${sid === s.id ? 'sel' : ''}`} onClick={() => setSid(s.id)} {...rowKeys(() => setSid(s.id))} aria-current={sid === s.id ? 'true' : undefined}>
             <span className="ellipsis" style={{ flex: 1 }}>{s.name}</span>
             <span className="tiny muted">{[...annotations.values()].filter((a) => a.shortlistIds.includes(s.id)).length}</span>
           </div>

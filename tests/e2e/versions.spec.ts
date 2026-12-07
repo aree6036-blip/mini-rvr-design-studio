@@ -1,36 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { open, setInput } from './helpers';
-
-const slot = (page: Page, key: string) => page.locator(`[data-slot="${key}"]`).first();
-const lib = (page: Page, name: string) => page.getByRole('listbox', { name: /library|Research records/ }).getByRole('option', { name, exact: true }).first();
-
-async function newAbility(page: Page, name: string, effect: string, field: string, value: string) {
-  await page.goto('/#/abilities');
-  await page.getByRole('button', { name: 'New ability' }).first().click();
-  await expect(page).toHaveURL(/#\/abilities\/abl_/);
-  await expect(page.getByRole('textbox', { name: 'ability name' })).toHaveValue('New ability');
-  await setInput(page, 'ability name', name, 'textbox');
-  await expect(page.locator('.editor-tab.active')).toContainText(name);
-  await setInput(page, 'Cooldown', '10');
-  await page.getByLabel('Add effect…').selectOption(effect);
-  await setInput(page, field, value);
-  await expect(page.locator('.effect-card')).toHaveCount(1);
-  await page.waitForTimeout(600);
-}
-
-async function newClass(page: Page, template: string, name: string, abilities: string[]) {
-  await page.goto('/#/classes');
-  await page.getByRole('button', { name: template, exact: true }).click();
-  await expect(page).toHaveURL(/#\/classes\/cls_/);
-  await setInput(page, 'Class name', name, 'textbox');
-  await page.getByRole('tab', { name: /^Abilities/ }).click();
-  for (const [i, a] of abilities.entries()) {
-    await slot(page, `base:${i}`).click();
-    await page.getByRole('tab', { name: /^Abilities/ }).click();
-    await lib(page, a).dblclick();
-    await expect(slot(page, `base:${i}`)).toContainText(a);
-  }
-}
+import { open, setInput, newAbility, newClass } from './helpers';
 
 const row = (page: Page, name: string | RegExp) => page.getByRole('option', { name, exact: typeof name === 'string' });
 
