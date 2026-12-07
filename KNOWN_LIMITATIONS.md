@@ -13,3 +13,7 @@
 - Balance Lab is analytical (closed-form estimates), not a simulation; custom/free-text effects are listed but not quantified.
 - Data lives in the browser profile at http://127.0.0.1:47820; a different browser/profile sees an empty workspace (recovery from backups is offered).
 - GitHub repository could not be created from the cloud session (owner must create it).
+- Designer drafts for shared definitions live in memory for the session; closing the browser tab discards an unsaved shared draft (unshared edits autosave).
+- Copy properties copies whole groups (timing, targeting, ...), not individual fields.
+- Multi-record Adapt is capped at 12 source records per definition.
+- The archive's "472 RoR tactics" count = 256 career tactics + 216 mastery tactics; the "passive" kind for RoR additionally includes 24 career mechanics and 22 renown abilities (518).

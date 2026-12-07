@@ -25,8 +25,16 @@ Read `AGENTS.md`, `ARCHITECTURE.md`, then the files you will build on: `src/doma
 - Layout: `.workspace` (padded scroll) or `.workspace.flush` + react-resizable-panels (`Group`/`Panel`/`Separator` in v4 — check the installed API) for multi-panel.
 - Add a Playwright spec per workspace in `tests/e2e/` that clicks every visible control.
 
+## Done in checkpoint 2 (DS-M1, DS-M2)
+Research Library (`src/workspaces/research/`), Ability and Passive designers (`src/workspaces/abilities/`, `src/workspaces/passives/`) built on the shared designer kit in `src/workspaces/designer/`. Reuse these in the Class Builder:
+- `useEntityEditor(entity)` for any ability/passive quick edit (handles autosave, shared drafts, locking).
+- `EffectsEditor` / `EffectBody`, `ModifiedValues`, `MetricsTable`, `useBalanceContext` (scenario remembered as `designer.scenario`).
+- `SplitLayout`/`SplitPane` (`src/ui/split.tsx`) for the three-panel Class Builder; `FiltersPanel` + `useResearchResults` for its research library panel; `buildAdaptation`/`adaptResearch` for Adapt.
+- `usageCounts(classes, weapons)` in `designer/DesignerFrame.tsx`.
+- E2E helpers in `tests/e2e/helpers.ts` (`open` dismisses the restore prompt; `setInput` commits fields).
+
 ## Next tasks (suggested thread split)
-1. **Research Library + Ability/Passive Designers** (DS-M1, DS-M2).
+1. ~~Research Library + Ability/Passive Designers~~ (done).
 2. **Class Builder + Mastery + Weapons + Player Preview** (DS-M3, DS-M4).
 3. **Rules + Balance Lab + Comparisons + Coverage** (DS-M5, DS-M6 part 1).
 4. **Versions/Experiments + Import/Export + Handoff packages** (DS-M6 part 2, DS-M7).

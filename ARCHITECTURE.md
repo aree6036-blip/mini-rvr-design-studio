@@ -32,6 +32,12 @@ Data folder default: `%USERPROFILE%\MiniRvRDesignStudio` (override `MRVR_DATA_DI
 | `src/db/db.ts` | Dexie schema v1, snapshot immutability hooks |
 | `src/db/repo.ts` | ALL design writes: revisions, approval locking, undo/redo, variants, archival, usage |
 | `src/db/research.ts` | Safe ZIP parsing, research validation, diff, transactional import (annotations untouched, removed → `_retired`) |
+| `src/db/annotations.ts` | Research annotation writes, shortlists, custom families, Adapt (builds ability/passive from research without copying source numbers) |
+| `src/domain/researchFilter.ts` | Research filters (effective values), facet counts, sorting, source value extraction (unknown never 0, WvW/history) |
+| `src/ui/split.tsx` | Resizable multi-panel layout with remembered sizes |
+| `src/workspaces/research/` | Research Library: filters, table/cards/families/shortlists/compare views, inspector + annotation editor |
+| `src/workspaces/designer/` | Shared designer kit: `useEntityEditor` (autosave / shared-draft / locked model), `DesignerFrame` (library + persisted editor tabs), effects editor, header/classification/sources/description/validation/usage parts, balance panels |
+| `src/workspaces/abilities/`, `src/workspaces/passives/` | Ability and Passive designers |
 | `src/db/workspace.ts` | Workspace init, backup payload export/validate/restore, migrations |
 | `src/services/api.ts` | Service client |
 | `src/services/backup.ts` | Auto backup scheduler + status store |
@@ -54,6 +60,12 @@ Data folder default: `%USERPROFILE%\MiniRvRDesignStudio` (override `MRVR_DATA_DI
 - Snapshot = deep copies of class + every dependency (base/mastery abilities & passives, compatible + build weapons and their abilities, abilities referenced by passive triggers/modifiers, builds, rules, scenarios, targets) + SHA-256 `contentHash`. Dexie hooks refuse content changes and deletion of locked snapshots.
 - Deleting a referenced definition archives it instead (`removeEntity`).
 - Unknown numbers: `Quantity.status` ∈ set | unknown | not_applicable.
+
+## Designer editing model (DS-03/04)
+- Unshared definitions autosave on each committed field change. Edits are applied to an optimistic in-memory copy and saved in order per entity, so rapid edits are never lost; typing bursts coalesce into one undo step.
+- Definitions used by more than one class or weapon set are edited as a session draft ("Shared by N designs" banner). Save offers "Update shared" or "Create independent variant" (optionally replacing the original only in one chosen class or weapon set via `createVariant(..., { replaceIn })`).
+- Approved/implemented definitions are read-only; "Create new draft" makes an editable variant. Status can still change.
+- Adapt never copies source-game numbers into Mini RvR values; it carries name, effective classification/tags, source ids and a "Source:" note.
 
 ## Modifier ordering (DS-04 §11.5)
 `final = (base_or_last_set + Σadd) × (1 + Σpercent/100)`; multiple differing `set`s → conflict; < 0 clamped and flagged; unknown base stays unknown; text changes are listed, multiple replacements flagged. Conditional rules (non-`always` trigger or with conditions) are labelled conditional.

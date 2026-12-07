@@ -15,6 +15,10 @@ Research acceptance tests (`tests/unit/research.test.ts`) need the archive at `r
 - `research.test.ts` — ZIP safety; 3,280 records, 53 families, 138 tags, unique ids, references resolve, no unknown-as-zero, conflicts visible, annotations preserved across updates, retired records.
 - `workspace.test.ts` — revisions, undo/redo, usage + variants, archival, approval lock, class duplication, snapshot dependency capture + immutability + tamper detection + diffs, backup round trip, corrupt backup rejection, migrations.
 - `retention.test.ts` — GFS retention policy.
+- `researchLibrary.test.ts` — filters against real archive totals (game/kind/content type, AND/OR, effective annotated values, maintenance, expansion), sorting, source values never unknown-as-zero, WvW history, annotation writes (research untouched, blank annotations removed, undo), shortlist/family deletion cleanup, Adapt.
+- `designers.test.ts` — copy properties, modifier normalization, usage counts, shared-edit rule (draft, update shared, variant replaced in one class only), approved read-only.
+- E2E `research.spec.ts` — search, filters + reset + counts, inspector values, annotations, shortlist, custom family, favorites filter, compare, cards, Adapt → designer.
+- E2E `designers.spec.ts` — ability properties, effects add/edit/duplicate/reorder/remove, description modes, balance estimate + scenario, validation, duplicate, copy properties, variant, approval lock + new draft, delete + undo; passive triggers, AND/OR/NOT conditions, effects, modifiers (original vs modified values), add-effect, restrictions + validation, rule duplicate/reorder/remove, generated description, research references, "Modified by passives" on the ability.
 
 ## Latest results
 See `DEVELOPMENT_STATUS.md`.
