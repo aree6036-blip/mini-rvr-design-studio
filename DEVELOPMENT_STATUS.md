@@ -13,7 +13,7 @@ _Last updated: 2026-12-07 (DS-M8 recovery and hardening)._
 | DS-M6 Comparisons & Versioning | **Done**: `/compare` + coverage (part 1); `/versions` named snapshots with change notes, archive, approval locking (locked snapshot + approved-snapshot backup), restore as new draft (variants only for changed deps, locked weapons get variants), version diff, experiments (from class or snapshot, hypothesis, compare with original, save, archive), Ctrl+Shift+S. See `docs/VERSIONS.md` |
 | DS-M7 Handoff & import/export | **Done**: `/transfer` exports (JSON envelope + JSON Schemas, Markdown, CSV, PDF, 14-file ZIP implementation package with manifest hashes and exact dependency revisions, IMPLEMENTATION_PROMPT.md, targeted balance update between two versions), imports (abilities, passives, weapons, classes, balance configs, backups, research) with preview, per-record skip/update/variant/compare, one transaction, pre-import backup, safety limits; history. See `docs/IMPORT_EXPORT.md` |
 | DS-M8 Recovery and hardening | **Done in the sandbox** (backup/recovery E2E + unit tests for spec 24.7, service security tests, axe accessibility in both themes, 1366x768 tour, shortcut help + G-chords, offline verification, measured performance report, flaky test fixed). Not yet verified on the owner's Windows PC (see below) |
-| DS-M9 E2E Tank fixture + PC install | **Fixture + E2E done** (Experimental Tank (sample): load/remove/mark/fill, 16-step UI workflow test, `docs/DEMO_WORKFLOW.md`); **PC install via Remote Control still pending** |
+| DS-M9 E2E Tank fixture + PC install | **Fixture + E2E done** (Experimental Tank (sample): load/remove/mark/fill, 16-step UI workflow test, `docs/DEMO_WORKFLOW.md`); **PC install done** 2026-12-07 on TexasLenovo (setup, start, already-running, stop, shortcut restart all pass; one setup.ps1 bug fixed) |
 
 ## Verified results (cloud sandbox, Linux, Node 22.23, Chromium 147 headless)
 - `npm run typecheck` clean; `npm test`: 196/196 passing (16 files); `npm run test:e2e`: 28/28 passing in one full run (checkpoint 6, DS-M8 + DS-M9 merged, 7.0 min).
@@ -22,7 +22,7 @@ _Last updated: 2026-12-07 (DS-M8 recovery and hardening)._
 - Measured (sandbox, not owner hardware): research auto-import from service archive ≈1.2 s on first start; app boot to dashboard ≈1.6 s including import.
 
 ## Not yet verified
-- Windows launcher scripts (`launcher/*.ps1`) have not run on Windows yet.
+- The app's screens were not driven by automation on Windows (launcher, service and files were). Full E2E suite runs on Linux only.
 
 ## Performance (DS-M8, spec section 25)
 Measured with `npm run perf` (`tests/e2e/perf.spec.ts`, results in `test-results/perf.json`) against the built app and a fresh service data directory. Environment: Linux 6.18 x64 sandbox VM, Intel Xeon 2.1 GHz x4, 17 GB RAM, Node 22.23, headless Chromium (Playwright 1.63), viewport 1920x1080. **These are sandbox numbers, not the owner's PC.** Times are wall-clock from the test unless marked "in-page" (in-page clock, DOM settled; no Playwright latency).

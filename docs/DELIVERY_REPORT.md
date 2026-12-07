@@ -1,6 +1,6 @@
 # Mini RvR Design Studio — Final Delivery Report (spec §30)
 
-_Date: 2026-12-07. Status: **implementation complete and verified in the cloud sandbox; Windows install and launcher test still pending** (the owner's PC was offline when this report was written). Section 2 and 20 will be updated after the PC test._
+_Date: 2026-12-07. Status: **implementation complete; verified in the cloud sandbox and installed and launcher-tested on the owner's Windows PC (TexasLenovo).**_
 
 ## 1. Application overview
 A local, offline, single-user web application for researching, building, balancing, comparing, versioning and exporting Mini RvR class designs. React + Vite front end, IndexedDB (Dexie) working store, and a small loopback-only Node service that serves the app, holds the research archive and writes durable backups and exports. It is a design laboratory: no combat simulation, no Roblox integration, no cloud, accounts or AI services.
@@ -13,14 +13,25 @@ Workspaces (14): Dashboard, Research Library, Ability Designer, Passive Designer
 3. Double-click `Setup Design Studio.cmd` (installs pinned dependencies once, builds, copies `mini-rvr-research.zip` from `RvR Planning`, creates a desktop shortcut).
 4. Launch with `Start Design Studio.cmd` or the shortcut (opens http://127.0.0.1:47820/). Stop with `Stop Design Studio.cmd`.
 
-**Windows status: NOT YET TESTED.** The launcher scripts have only been exercised in their logic, not on Windows.
+**Windows status: tested 2026-12-07 on TexasLenovo** (Node 26.14.0, npm 11.21.3, git 2.56.1), cloned from GitHub at 4860d63:
+| Step | Result |
+|---|---|
+| Setup, first run | Failed after the build: copying the research zip broke when exactly one zip was found (PowerShell unwrapped the list). Fixed in `launcher/setup.ps1` |
+| Setup after fix | Pass, 24.6 s; research zip copied (checksum matches), desktop shortcut created |
+| Start | Pass; HTTP 200 after 4.9 s; listens on 127.0.0.1 only |
+| `/api/health`, `/api/status`, `/api/research/archive` | Pass; served zip matches the original |
+| Second Start | Detected "Already running", still one process |
+| Stop, then Start from the desktop shortcut | Port freed; back in 5.9 s; left running |
+| Logs | No errors |
+| `npm run typecheck` / `npm test` on Windows | Pass / 183 passed, 13 service tests could not start on Windows (spawned `node_modules/.bin/tsx` directly); fixed in `tests/unit/server.test.ts`, the 13 pass with the fix on that PC |
+npm warned that `core-js` and `esbuild` install scripts are not on its approved list; build and tests worked.
 
 ## 3. Local workspace location
-- Code (planned): `C:\Users\reeda\dev\mini-rvr-design-studio`.
+- Code: `C:\Users\reeda\dev\mini-rvr-design-studio`.
 - Data: `%USERPROFILE%\MiniRvRDesignStudio\` (`backups\`, `research\`, `exports\`, `settings\`, `logs\`) plus the browser's IndexedDB for `http://127.0.0.1:47820`.
 
 ## 4. Repository location
-The private GitHub repository `aree6036-blip/mini-rvr-design-studio` does not exist yet (a cloud session cannot create repositories). The complete history is in the git bundle `design-studio/mini-rvr-design-studio.bundle` in the project files (`git clone mini-rvr-design-studio.bundle mini-rvr-design-studio`). The research dataset is not in the repository.
+Private GitHub repository https://github.com/aree6036-blip/mini-rvr-design-studio (branch `main`). The research dataset is not in the repository. PC clone: `C:\Users\reeda\dev\mini-rvr-design-studio`.
 
 ## 5. Git commit
 See the commit this file was delivered in (`git log -1`); checkpoint 6 merge is `7fadd39`.
@@ -28,7 +39,7 @@ See the commit this file was delivered in (`git log -1`); checkpoint 6 merge is 
 ## 6. Completed feature checklist (spec §29)
 | Requirement | Status |
 |---|---|
-| Functional Windows launcher | Written; **untested on Windows** |
+| Functional Windows launcher | Done — tested on the owner's PC (one setup bug found and fixed) |
 | Reliable local operation | Done (sandbox) |
 | Complete research import | Done — 3,280 records |
 | Searchable, filterable research library | Done |
@@ -102,7 +113,8 @@ Service binds to 127.0.0.1 only; Host allow-list (DNS rebinding); cross-origin a
 See `KNOWN_LIMITATIONS.md`. Most relevant: default combat rules are provisional placeholders; Balance Lab is closed-form, custom effects are not quantified; data lives in the browser profile for `127.0.0.1:47820` (backups cover it); unsaved shared-definition drafts are lost on tab close; diminishing-return steps are not applied in CC uptime; axe rule 2.5.3 (label in name) not enforced.
 
 ## 17. Explicitly untested
-- Windows launcher, Windows paths, the real port 47820, desktop shortcut.
+- The app's screens on Windows were not clicked through by automation (service, files, launcher and shortcut were); the owner's first manual walkthrough covers this.
+- The full browser E2E suite ran on Linux only.
 - Performance on the owner's hardware and with large workspaces.
 - Real screen readers; Firefox/Edge (only Chromium was automated).
 - Owner's manual usability review.
@@ -113,7 +125,7 @@ See `KNOWN_LIMITATIONS.md`. Most relevant: default combat rules are provisional 
 - **Open question for the owner:** exporting a locked approved snapshot currently treats every frozen definition as approved scope, even if that ability itself is still a draft. Alternative: use each definition's own status inside an approved snapshot.
 
 ## 19. Owner manual review still required
-Install and launch on the PC; walk through the workflow by hand; review provisional combat rule defaults; decide the open question above; create the GitHub repository.
+Walk through the workflow by hand on the PC (try the Tank sample from Settings); review provisional combat rule defaults; decide the open question above.
 
 ## 20. Recommendation
-Ready for owner review once the Windows install test passes. Recommend acceptance after that test and a short manual walkthrough; not recommending acceptance before the launcher has run on Windows.
+Recommend acceptance after a short manual walkthrough by the owner. Every approved feature is implemented and tested, the app is installed and running on the owner's PC, and the remaining items are manual review, the provisional rule defaults and one open question.

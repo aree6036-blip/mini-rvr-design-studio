@@ -59,8 +59,9 @@ Research Library (`src/workspaces/research/`), Ability and Passive designers (`s
 
 ## Next tasks
 1-4. Done. DS-M8 hardening and DS-M9 Tank fixture done (checkpoint 6, see CHANGELOG; 196 unit + 28 E2E pass).
-5. **Remaining: Windows install + launcher test on TexasLenovo via Remote Control** (PC was offline 2026-12-07 ~15:50 UTC). Code to `C:\Users\reeda\dev\mini-rvr-design-studio` (from GitHub once the repo exists, else from the bundle the owner downloads), run `Setup Design Studio.cmd`, `Start Design Studio.cmd`, check http://127.0.0.1:47820 imports 3,280 records, Ctrl+S backup lands in `%USERPROFILE%\MiniRvRDesignStudio\backups`, `Stop Design Studio.cmd`, restart. Optionally `npm run perf` there. Then update sections 2, 17 and 20 of `docs/DELIVERY_REPORT.md`.
+5. Done 2026-12-07: installed on TexasLenovo at `C:\Users\reeda\dev\mini-rvr-design-studio` (data `%USERPROFILE%\MiniRvRDesignStudio`). The PC clone has a local commit 3a55114 with the same setup.ps1 fix as on GitHub; on the next update there, `git fetch && git reset --hard origin/main` (after checking `git status` is clean) then rerun Setup.
+
+Next: owner manual review; answer the open question on approved-snapshot export scope (`docs/DELIVERY_REPORT.md` section 18).
 
 ## Owner asks outstanding
-- Create private GitHub repo `mini-rvr-design-studio` + grant Claude GitHub app access (asked 2026-12-07 06:10 UTC).
-- PC must be on for the final install test (launcher via Remote Control in `C:\Users\reeda\dev\mini-rvr-design-studio`).
+- Manual walkthrough; open question above.

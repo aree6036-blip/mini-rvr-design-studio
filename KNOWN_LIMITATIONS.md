@@ -12,7 +12,6 @@
 - Default combat rules and scenario values are provisional placeholders (flagged in the UI), not approved balance values.
 - Balance Lab is analytical (closed-form estimates), not a simulation; custom/free-text effects are listed but not quantified.
 - Data lives in the browser profile at http://127.0.0.1:47820; a different browser/profile sees an empty workspace (recovery from backups is offered).
-- GitHub repository could not be created from the cloud session (owner must create it).
 - Designer drafts for shared definitions live in memory for the session; closing the browser tab discards an unsaved shared draft (unshared edits autosave).
 - Copy properties copies whole groups (timing, targeting, ...), not individual fields.
 - Multi-record Adapt is capped at 12 source records per definition.
@@ -37,6 +36,5 @@
 - A workspace stored with an older schema for which no migration is registered writes a "Before migration" backup on every start while the migration stays postponed (no migrations exist yet; the schema is still version 1).
 - The service validates backup checksums and structure but not entity schemas (the browser does that before any restore); a backup with a valid checksum and invalid entities is offered but refused on restore.
 - jsPDF's bundle contains a dead reference to a CDN URL (never fetched; blocked by the service CSP); documented in `tests/unit/offline.test.ts`.
-- Not yet verified on Windows: launcher scripts, Windows path handling of the backup-location checks, and the service on the real port 47820.
+- Verified on Windows (owner's PC): launcher, service on port 47820, research copy, shortcut. Not verified on Windows: Windows path handling of the backup-location checks, and the browser E2E suite.
 - Sample fixture: removal is all-or-nothing and blocked while owner designs use sample content; an owner build on a sample class is treated as sample content and removed with it. Marking skips definitions shared with owner designs. The E2E test uses the in-app fill action for bulk slots instead of hand-typing every definition.
-- Windows launcher / PC install via Remote Control (DS-M9) is not yet verified.

@@ -58,7 +58,7 @@ function makeBackup(data: Record<string, unknown[]>, kind = 'manual') {
 beforeAll(async () => {
   port = await freePort();
   dataDir = mkdtempSync(path.join(os.tmpdir(), 'mrvr-srv-'));
-  proc = spawn(path.join(root, 'node_modules/.bin/tsx'), ['server/src/main.ts', '--port', String(port), '--data', dataDir], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+  proc = spawn(process.execPath, [path.join(root, 'node_modules/tsx/dist/cli.mjs'), 'server/src/main.ts', '--port', String(port), '--data', dataDir], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
   const t0 = Date.now();
   for (;;) {
     try {

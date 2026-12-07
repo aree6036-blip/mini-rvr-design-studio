@@ -41,7 +41,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $DataDir 'research') | Out-
 $research = Join-Path $DataDir 'research'
 $existing = Get-ChildItem $research -Filter '*.zip' -ErrorAction SilentlyContinue
 if (-not $existing) {
-  $candidates = @($ResearchZip, (Join-Path $env:USERPROFILE 'OneDrive\Documents\ChatGPT\RvR Planning\mini-rvr-research.zip'), (Join-Path $env:USERPROFILE 'Documents\ChatGPT\RvR Planning\mini-rvr-research.zip')) | Where-Object { $_ -and (Test-Path $_) }
+  $candidates = @(@($ResearchZip, (Join-Path $env:USERPROFILE 'OneDrive\Documents\ChatGPT\RvR Planning\mini-rvr-research.zip'), (Join-Path $env:USERPROFILE 'Documents\ChatGPT\RvR Planning\mini-rvr-research.zip')) | Where-Object { $_ -and (Test-Path $_) })
   if ($candidates) {
     Copy-Item $candidates[0] (Join-Path $research 'mini-rvr-research.zip')
     Write-Ok "Research archive copied from $($candidates[0])"
