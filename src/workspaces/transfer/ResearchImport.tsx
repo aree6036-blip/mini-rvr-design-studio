@@ -1,5 +1,5 @@
 /** Research dataset import with validation and change preview (DS-12 §19.1, DS-02). */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { applyResearchImport, diffResearch, parseResearchArchive, validateResearch, type ParsedResearch, type ResearchDiff, type ResearchValidation } from '@/db/research';
 import { Dialog, Badge } from '@/ui/components';
@@ -17,9 +17,28 @@ interface Stage {
   ms: number;
 }
 
-export function ResearchImportButton({ label = 'Import research archive…', primary }: { label?: string; primary?: boolean }) {
+export function ResearchImportButton({ label = 'Import research archive…', primary, incoming, onIncomingHandled }: { label?: string; primary?: boolean; incoming?: { bytes: Uint8Array; name: string } | null; onIncomingHandled?: () => void }) {
   const [stage, setStage] = useState<Stage | null>(null);
   const [busy, setBusy] = useState(false);
+  const load = async (bytes: Uint8Array, name: string) => {
+    setBusy(true);
+    try {
+      const t0 = performance.now();
+      const parsed = parseResearchArchive(bytes, name);
+      const validation = validateResearch(parsed);
+      const diff = await diffResearch(parsed);
+      setStage({ parsed, bytes, validation, diff, ms: performance.now() - t0 });
+    } catch (e) {
+      toast(`Import rejected: ${(e as Error).message}`, 'danger');
+    } finally {
+      setBusy(false);
+    }
+  };
+  useEffect(() => {
+    if (!incoming) return;
+    void load(incoming.bytes, incoming.name).then(() => onIncomingHandled?.());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [incoming]);
   const pick = () => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -27,19 +46,7 @@ export function ResearchImportButton({ label = 'Import research archive…', pri
     input.onchange = async () => {
       const f = input.files?.[0];
       if (!f) return;
-      setBusy(true);
-      try {
-        const t0 = performance.now();
-        const bytes = new Uint8Array(await f.arrayBuffer());
-        const parsed = parseResearchArchive(bytes, f.name);
-        const validation = validateResearch(parsed);
-        const diff = await diffResearch(parsed);
-        setStage({ parsed, bytes, validation, diff, ms: performance.now() - t0 });
-      } catch (e) {
-        toast(`Import rejected: ${(e as Error).message}`, 'danger');
-      } finally {
-        setBusy(false);
-      }
+      await load(new Uint8Array(await f.arrayBuffer()), f.name);
     };
     input.click();
   };
