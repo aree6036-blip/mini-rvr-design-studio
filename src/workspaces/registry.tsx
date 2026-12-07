@@ -1,0 +1,51 @@
+/**
+ * Workspace registry. ONLY implemented workspaces are listed: the navigation is generated from
+ * this list, so no placeholder pages or dead links are ever shown (DS-13 §20.4).
+ * To add a workspace: create `src/workspaces/<name>/<Name>Workspace.tsx` with a default export
+ * and add an entry here (paths below are the agreed route contracts).
+ *
+ * Route contracts (keep stable; other workspaces link to them):
+ *   /                      Dashboard
+ *   /research?id=<rid>     Research Library (optional record selection)
+ *   /abilities/:id?        Ability Designer
+ *   /passives/:id?         Passive Designer
+ *   /classes/:id?          Class Builder; /classes/:id/mastery expanded mastery workspace
+ *   /weapons/:id?          Weapon Designer
+ *   /balance               Balance Lab
+ *   /compare               Comparisons
+ *   /versions              Versions and Experiments
+ *   /transfer              Import and Export
+ *   /rules                 Global Combat Rules (+ scenarios, balance targets)
+ *   /backup                Backup and Recovery
+ *   /settings              Settings
+ */
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { LayoutDashboard, LifeBuoy, Settings, type LucideIcon } from 'lucide-react';
+
+export interface WorkspaceDef {
+  path: string;
+  label: string;
+  icon: LucideIcon;
+  section: 'home' | 'research' | 'design' | 'analysis' | 'data';
+  element: LazyExoticComponent<ComponentType> | ComponentType;
+  subroutes?: string[];
+  nav?: boolean;
+}
+
+export const WORKSPACES: WorkspaceDef[] = [
+  { path: '/', label: 'Dashboard', icon: LayoutDashboard, section: 'home', element: lazy(() => import('./dashboard/DashboardWorkspace')) },
+  { path: '/backup', label: 'Backup & Recovery', icon: LifeBuoy, section: 'data', element: lazy(() => import('./backup/BackupWorkspace')) },
+  { path: '/settings', label: 'Settings', icon: Settings, section: 'data', element: lazy(() => import('./settings/SettingsWorkspace')) },
+];
+
+/** True if a link target (path with optional query) is served by an implemented workspace. */
+export function hasRoute(to: string): boolean {
+  const p = to.split('?')[0]!;
+  return WORKSPACES.some((w) => {
+    const pats = [w.path, ...(w.subroutes ?? [])];
+    return pats.some((pat) => {
+      const re = new RegExp(`^${pat.replace(/:[a-zA-Z]+\?/g, '[^/]*').replace(/\/\[\^\/\]\*$/, '(/[^/]*)?').replace(/:[a-zA-Z]+/g, '[^/]+')}$`);
+      return re.test(p);
+    });
+  });
+}

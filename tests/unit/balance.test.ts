@@ -13,7 +13,7 @@ function eff(type: string, params: Record<string, number | string>): Effect {
   const e = newEffect(type);
   for (const [k, v] of Object.entries(params)) {
     const cur = e.params[k];
-    e.params[k] = typeof v === 'number' && cur && typeof cur === 'object' ? q(v, cur.unit) : v;
+    e.params[k] = typeof v === 'number' && cur && typeof cur === 'object' ? q(v, cur.unit) : String(v);
   }
   return e;
 }
