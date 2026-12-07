@@ -93,6 +93,7 @@ export default function WeaponsWorkspace() {
                       {w.weaponCategory ? ` · ${w.weaponCategory}` : ''} · {w.abilityIds.filter(Boolean).length}/4 · {w.compatibleClassIds.length} class(es)
                     </div>
                   </div>
+                  {w.sample && <Badge tone="info" title="Sample content: removable demonstration data">sample</Badge>}
                   <StatusBadge status={w.status} />
                 </div>
               ))}

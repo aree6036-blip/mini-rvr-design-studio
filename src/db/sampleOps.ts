@@ -16,7 +16,7 @@ import type { Ability, ClassDesign, Id, Passive, PlayerBuild, WeaponSet } from '
 import { nowIso } from '@/domain/ids';
 import { assignToSlot, rejectReason } from '@/domain/classEdit';
 import { MASTERY_NODE_LAYOUT } from '@/domain/types';
-import { buildSampleTank, sampleContent, SAMPLE_CLASS_NAME } from '@/domain/sampleTank';
+import { buildSampleTank, sampleContent, SAMPLE_CLASS_NAME, SAMPLE_PATH_NAMES } from '@/domain/sampleTank';
 import { newBuild } from '@/domain/factories';
 import { reconcileBuild } from '@/domain/mastery';
 
@@ -217,6 +217,7 @@ export async function fillSampleSlots(classId: Id, db: StudioDB = getDb()): Prom
       }
     }),
   );
+  cls = { ...cls, masteryPaths: cls.masteryPaths.map((p, i) => (p.name === `Mastery path ${i + 1}` ? { ...p, name: SAMPLE_PATH_NAMES[i]! } : p)) }; // only default names are replaced
   const weapons = (await db.weapons.toArray()).filter((w) => w.sample && w.compatibleClassIds.includes(classId) && !LOCKED.has(w.status));
   const weaponWrites: WeaponSet[] = [];
   let wa = 0;
@@ -289,7 +290,7 @@ export async function setClassSample(classId: Id, on: boolean, db: StudioDB = ge
   const ids = new Set([...refs(cls), ...markWeapons.flatMap((w) => w.abilityIds.filter((x): x is Id => !!x))]);
   const rest = classes.filter(otherSide);
   const restWeapons = weapons.filter((w) => !markWeaponIds.has(w.id) && w.sample !== on);
-  const restPassives = passives.filter((p) => p.sample !== on);
+  const restPassives = passives.filter((p) => p.sample !== on && !ids.has(p.id)); // passives of this class are marked together with it
   const restBuilds = builds.filter((b) => b.classId !== classId && b.sample !== on);
   const sharedBy = (id: Id): string | null => {
     for (const c of rest) if (refs(c).includes(id)) return c.name;

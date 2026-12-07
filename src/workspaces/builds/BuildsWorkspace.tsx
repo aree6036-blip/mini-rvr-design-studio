@@ -119,6 +119,7 @@ function BuildEditor({ build }: { build: PlayerBuild }) {
         </Field>
         <div className="spacer" />
         {cls && <Link className="small" to={`/classes/${cls.id}`}>Open class</Link>}
+        <Link className="small" to={`/balance?build=${build.id}`}>Open in Balance Lab</Link>
         <button
           className="small"
           onClick={() =>

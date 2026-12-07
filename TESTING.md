@@ -27,5 +27,8 @@ Research acceptance tests (`tests/unit/research.test.ts`) need the archive at `r
 - `transfer.test.ts` — JSON envelope round trip + schema, 14-file package + manifest hashes + determinism, exported values = snapshot values (unknown stays unknown), prompt instructions + status sections, approved scope, balance update, import preview/choices/variant remap/stale preview/transaction rollback, malicious ZIPs.
 - E2E `versions.spec.ts`, `transfer.spec.ts` — every control of Versions & Experiments and Import & Export (incl. research zip drop).
 
+- `sample.test.ts` — fixture shape (10 base, 15 nodes, 2 weapon sets, all sample, not approved, no unknown-as-zero, validates), load/remove, owner data untouched, owner references block removal, compat cleanup, unmark keeps snapshots, mark exclusivity, inheritance, fill.
+- E2E `tank-workflow.spec.ts` — the 16-step Experimental Tank workflow (see `docs/DEMO_WORKFLOW.md`) plus Settings load/remove/blocker/undo. `MRVR_SHOTS=<dir>` saves screenshots.
+
 ## Latest results
 See `DEVELOPMENT_STATUS.md`.

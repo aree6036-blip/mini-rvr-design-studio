@@ -44,11 +44,15 @@ export function listItems(m: DesignModel): Listed[] {
   return out;
 }
 
+/** Banner for exports of sample / experimental fixture classes (DS-M9). */
+export const SAMPLE_BANNER = '> **SAMPLE / EXPERIMENTAL FIXTURE.** This class was created to validate the Mini RvR Design Studio workflow. It is not an approved Mini RvR design, its numbers are provisional, and it must NOT be implemented in the game.';
+
 export function implementationPrompt(m: DesignModel): string {
   const { cls, input } = m;
   const items = listItems(m);
   const L: string[] = [];
   L.push(`# Implementation prompt: ${cls.name} (v${input.version})`, '');
+  if (cls.sample) L.push(SAMPLE_BANNER, '');
   L.push('You are a coding agent (Claude Code or Codex) implementing one class of the Mini RvR Roblox game from a design handoff package produced by Mini RvR Design Studio. The design studio is a design laboratory only; this package is the specification you implement.', '');
   L.push(`Source: ${input.source.snapshotId ? `snapshot "${input.source.label}" (${input.source.snapshotId})` : 'current working design (not a stored snapshot)'}; content hash ${input.source.contentHash}.`, '');
   L.push('## Instructions (follow all ten)', '');
@@ -191,6 +195,7 @@ export function changelogMd(m: DesignModel): string {
 export function readmeMd(m: DesignModel, folder: string, files: string[]): string {
   const { cls, input } = m;
   const L = [`# ${cls.name} - implementation package v${input.version}`, '', `Folder: \`${folder}/\`. Exported ${input.exportedAt} by Mini RvR Design Studio from ${input.source.snapshotId ? `snapshot "${input.source.label}"` : 'the current working design'}.`, ''];
+  if (cls.sample) L.push(SAMPLE_BANNER, '');
   L.push('Start with `IMPLEMENTATION_PROMPT.md` (give it to your coding agent), then `CLASS_DESIGN.md`. JSON files are versioned, schema-validated envelopes; `manifest.json` lists the sha-256 of every file and the exact revision of every dependency.', '', '## Files', '');
   for (const f of files) L.push(`- \`${f}\``);
   L.push('- `manifest.json`', '', '## Status summary', '');

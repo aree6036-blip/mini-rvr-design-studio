@@ -177,12 +177,27 @@ describe('marking and filling', () => {
     expect(r).toEqual({ abilities: 9 + 6, passives: 9, weaponAbilities: 4 });
     const after = (await db.classes.get(cls.id))!;
     expect(after.baseAbilityIds[0]).toBe(hand.id);
+    expect(after.masteryPaths.map((p) => p.name)).toEqual(['Bulwark', 'Vanguard', 'Warden']);
     expect(after.baseAbilityIds.filter(Boolean)).toHaveLength(10);
     expect(after.masteryPaths.flatMap((p) => p.nodes).every((n) => n.refId)).toBe(true);
     expect((await db.weapons.get(w.id))!.abilityIds.filter(Boolean)).toHaveLength(4);
     expect((await sampleCounts(db)).abilities).toBe(1 + 15 + 4);
     expect(await fillSampleSlots(cls.id, db)).toEqual({ abilities: 0, passives: 0, weaponAbilities: 0 });
     expect(c1.revision).toBeLessThan(after.revision);
+  });
+
+  it('marking includes abilities modified by the class\'s own passives', async () => {
+    const db = await freshDb();
+    const { newPassive, newPassiveRule, newModifier } = await import('@/domain/factories');
+    const a = await saveEntity(newAbility({ name: 'Target', cooldown: q(5, 's') }), { db });
+    const p = await saveEntity(newPassive({ name: 'Mod', rules: [newPassiveRule({ modifiers: [newModifier({ targetAbilityIds: [a.id], property: 'cooldown', operation: 'percent', value: q(-10, '%') })] })] }), { db });
+    const cls = newClass('Tank', { name: 'T' });
+    cls.baseAbilityIds[0] = a.id;
+    cls.masteryPaths[0]!.nodes[0]!.refId = p.id;
+    await saveEntity(cls, { db });
+    const r = await setClassSample(cls.id, true, db);
+    expect(r.marked).toMatchObject({ classes: 1, abilities: 1, passives: 1 });
+    expect(r.skipped).toEqual([]);
   });
 
   it('refuses to fill a non-sample class', async () => {
