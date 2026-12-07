@@ -4,7 +4,7 @@ import path from 'node:path';
 
 export const ZIP = process.env.MRVR_RESEARCH_ZIP ?? path.resolve('research-data/mini-rvr-research.zip');
 export const hasZip = existsSync(ZIP);
-export const HEADERS = { 'X-MRVR-Client': 'mini-rvr-design-studio', Origin: 'http://127.0.0.1:47830' };
+export const HEADERS = { 'X-MRVR-Client': 'mini-rvr-design-studio', Origin: `http://127.0.0.1:${process.env.MRVR_E2E_PORT ?? 47830}` };
 
 export async function uploadResearch(request: APIRequestContext) {
   if (hasZip) await request.post('/api/research/archive', { headers: { ...HEADERS, 'Content-Type': 'application/zip', 'X-File-Name': 'mini-rvr-research.zip' }, data: readFileSync(ZIP) });

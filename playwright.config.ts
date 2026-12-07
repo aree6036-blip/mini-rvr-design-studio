@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 import os from 'node:os';
 import path from 'node:path';
 
-const PORT = 47830;
+const PORT = Number(process.env.MRVR_E2E_PORT ?? 47830);
 const DATA = path.join(os.tmpdir(), `mrvr-e2e-${Date.now()}`);
 process.env.MRVR_E2E_DATA = DATA;
 
