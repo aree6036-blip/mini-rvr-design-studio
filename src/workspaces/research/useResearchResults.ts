@@ -40,7 +40,13 @@ export function useResearchResults(
     // Fall back to OR matching when every word is required and nothing matches.
     if (!hits.length) hits = store.index.search(text, { combineWith: 'OR' });
     const rank = new Map<string, number>();
-    for (const h of hits) rank.set(String(h.id), h.score);
+    const lower = text.toLowerCase();
+    for (const h of hits) {
+      const name = store.byId.get(String(h.id))?.original_name.toLowerCase() ?? '';
+      // Exact and prefix name matches first, then MiniSearch relevance.
+      const bonus = name === lower ? 1e6 : name.startsWith(lower) ? 1e5 : 0;
+      rank.set(String(h.id), h.score + bonus);
+    }
     return rank;
   }, [store, text]);
   return useMemo(() => {

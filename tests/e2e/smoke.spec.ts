@@ -14,6 +14,9 @@ test('boots, auto-imports research, navigates, writes and validates a backup', a
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible({ timeout: 60000 });
+  // Earlier tests leave backups on the service; a fresh browser is offered a restore.
+  const start = page.getByRole('button', { name: 'Start with an empty workspace' });
+  if (await start.isVisible().catch(() => false)) await start.click();
   if (existsSync(ZIP)) await expect(page.locator('.stat').first()).toContainText('3,280');
   for (const link of await page.locator('nav.sidebar a').all()) {
     await link.click();

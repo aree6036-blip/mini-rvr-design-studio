@@ -55,10 +55,17 @@ export default function ResearchWorkspace() {
   const check = useCallback((id: string, on: boolean) => setChecked((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; }), []);
   const toggleCompare = (id: string) => setCompare((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= 4 ? c : [...c, id]));
 
-  if (store === undefined) return <div className="workspace muted">Loading research library…</div>;
+  if (store === undefined)
+    return (
+      <div className="workspace">
+        <h1>Research Library</h1>
+        <div className="muted">Loading research records…</div>
+      </div>
+    );
   if (store === null)
     return (
       <div className="workspace">
+        <h1>Research Library</h1>
         <Empty icon={<BookOpen size={28} />} title="No research dataset loaded" action={<ResearchImportButton primary />}>
           Import <code>mini-rvr-research.zip</code> to browse the research records.
         </Empty>
