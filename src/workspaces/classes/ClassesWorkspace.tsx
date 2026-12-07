@@ -6,7 +6,7 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Archive, Copy, GitBranch, Lock, Plus, Trash2, Undo2 } from 'lucide-react';
+import { Archive, Camera, Copy, GitBranch, Lock, Plus, Trash2, Undo2 } from 'lucide-react';
 import { newId } from '@/domain/ids';
 import type { Ability, Archetype, ClassDesign, ClassStatOverrides, DesignStatus, Passive, PlayerBuild } from '@/domain/types';
 import { ARCHETYPES, DESIGN_STATUSES, DESIGN_STATUS_LABELS } from '@/domain/types';
@@ -17,6 +17,7 @@ import { resolvedStats } from '@/domain/balance';
 import { duplicateEntity, removeEntity, restoreArchived, saveEntity } from '@/db/repo';
 import { adaptIntoSlot, createInSlot, saveBuild, saveClass, toggleCompat } from '@/db/classOps';
 import { adaptResearch } from '@/db/annotations';
+import { createNamedSnapshot, describeStatusResult, setClassStatus } from '@/db/versionOps';
 import { useAbilities, useAnnotations, useBuilds, useClass, useClasses, usePassives, useRules, useWeapons } from '@/state/data';
 import { useResearch } from '@/state/research';
 import { useViewState } from '@/state/prefs';
@@ -256,6 +257,15 @@ function ClassBuilder({ cls, mastery }: { cls: ClassDesign; mastery: boolean }) 
     if (saved) setFocus({ type: 'lib', item: { kind, id: saved.id } as LibItem });
   };
 
+  const snapshotNow = () => {
+    (document.activeElement as HTMLElement | null)?.blur?.(); // commit a field being edited
+    return ed.apply(async (latest) => {
+      const snap = await createNamedSnapshot(latest.id);
+      toast(`Snapshot "${snap.name}" created. See it in Versions.`, 'ok');
+      return latest;
+    });
+  };
+  useShortcut('mod+shift+s', () => void snapshotNow());
   useShortcut('mod+d', () => void attempt(() => duplicateEntity(c)).then((x) => x && nav(`/classes/${x.id}`)));
   useShortcut('delete', () => {
     const r = slotSel ? parseSlotKey(slotSel) : null;
@@ -360,12 +370,20 @@ function ClassBuilder({ cls, mastery }: { cls: ClassDesign; mastery: boolean }) 
           ariaLabel="Class status"
           value={c.status}
           onChange={(v) => {
-            if (ed.locked) void attempt(() => saveEntity({ ...cls, status: v }, { label: `Set status ${DESIGN_STATUS_LABELS[v]}` }));
-            else ed.update((x) => ({ ...x, status: v }), { label: `Set status ${DESIGN_STATUS_LABELS[v]}`, coalesce: false });
+            // Single status path: approving/implementing also creates a locked snapshot + approval backup.
+            void ed.apply(async (latest) => {
+              const r = await setClassStatus(latest, v);
+              const d = describeStatusResult(r);
+              toast(d.text, d.tone);
+              return r.class;
+            });
           }}
           options={DESIGN_STATUSES.map((s) => ({ value: s, label: DESIGN_STATUS_LABELS[s] }))}
         />
         <span className="tiny faint">rev {c.revision}</span>
+        <button className="small" title="Create a named snapshot of this class (Ctrl+Shift+S)" onClick={() => void snapshotNow()}>
+          <Camera size={12} /> Snapshot
+        </button>
         {c.sample && <Badge tone="info">sample</Badge>}
         {c.archived && <Badge tone="warn">archived</Badge>}
         <Tabs

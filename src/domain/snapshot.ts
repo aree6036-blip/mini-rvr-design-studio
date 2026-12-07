@@ -143,9 +143,19 @@ export interface EntityChange {
 
 const IGNORED = new Set(['updatedAt', 'createdAt', 'revision', 'changeNote']);
 
-export function deepDiff(a: unknown, b: unknown, path = '', out: PropertyChange[] = []): PropertyChange[] {
+const isQty = (x: unknown): boolean => !!x && typeof x === 'object' && !Array.isArray(x) && 'status' in x && 'unit' in x && 'value' in x;
+
+/**
+ * Property-level diff. With `quantityLeaf`, Quantity objects ({value, unit, status}) are compared
+ * and reported as one change (so unknown stays "unknown" instead of splitting into value/status).
+ */
+export function deepDiff(a: unknown, b: unknown, path = '', out: PropertyChange[] = [], quantityLeaf = false): PropertyChange[] {
   if (a === b) return out;
   const isObj = (x: unknown) => x !== null && typeof x === 'object';
+  if (quantityLeaf && isQty(a) && isQty(b)) {
+    if (stableStringify(a) !== stableStringify(b)) out.push({ path: path || '(root)', before: a, after: b });
+    return out;
+  }
   if (!isObj(a) || !isObj(b) || Array.isArray(a) !== Array.isArray(b)) {
     if (stableStringify(a) !== stableStringify(b)) out.push({ path: path || '(root)', before: a, after: b });
     return out;
@@ -159,7 +169,7 @@ export function deepDiff(a: unknown, b: unknown, path = '', out: PropertyChange[
       for (const [id, x] of am) if (!bm.has(id)) out.push({ path: `${path}[${id}]`, before: x, after: undefined });
       for (const [id, y] of bm) {
         if (!am.has(id)) out.push({ path: `${path}[${id}]`, before: undefined, after: y });
-        else deepDiff(am.get(id), y, `${path}[${id}]`, out);
+        else deepDiff(am.get(id), y, `${path}[${id}]`, out, quantityLeaf);
       }
       const ao = a.map((x) => (x as { id: string }).id).filter((id) => bm.has(id));
       const bo = b.map((x) => (x as { id: string }).id).filter((id) => am.has(id));
@@ -167,14 +177,14 @@ export function deepDiff(a: unknown, b: unknown, path = '', out: PropertyChange[
       return out;
     }
     const n = Math.max(a.length, b.length);
-    for (let i = 0; i < n; i++) deepDiff(a[i], b[i], `${path}[${i}]`, out);
+    for (let i = 0; i < n; i++) deepDiff(a[i], b[i], `${path}[${i}]`, out, quantityLeaf);
     return out;
   }
   const ao = a as Record<string, unknown>;
   const bo = b as Record<string, unknown>;
   for (const k of new Set([...Object.keys(ao), ...Object.keys(bo)])) {
     if (IGNORED.has(k)) continue;
-    deepDiff(ao[k], bo[k], path ? `${path}.${k}` : k, out);
+    deepDiff(ao[k], bo[k], path ? `${path}.${k}` : k, out, quantityLeaf);
   }
   return out;
 }
@@ -202,25 +212,26 @@ function matchEntities<T extends Named>(before: T[], after: T[]): [T | null, T |
   return pairs;
 }
 
-export function diffContent(before: SnapshotContent, after: SnapshotContent): EntityChange[] {
+export function diffContent(before: SnapshotContent, after: SnapshotContent, opts: { quantityLeaf?: boolean } = {}): EntityChange[] {
+  const ql = !!opts.quantityLeaf;
   const out: EntityChange[] = [];
   const cmp = <T extends Named>(kind: EntityChange['kind'], a: T[], b: T[]) => {
     for (const [x, y] of matchEntities(a, b)) {
       if (x && y) {
-        const changes = deepDiff({ ...x, id: undefined, variantOf: undefined }, { ...y, id: undefined, variantOf: undefined });
+        const changes = deepDiff({ ...x, id: undefined, variantOf: undefined }, { ...y, id: undefined, variantOf: undefined }, '', [], ql);
         if (changes.length || x.id !== y.id) out.push({ kind, change: 'changed', beforeId: x.id, afterId: y.id, name: y.name ?? y.id, changes });
       } else if (y) out.push({ kind, change: 'added', beforeId: null, afterId: y.id, name: y.name ?? y.id, changes: [] });
       else if (x) out.push({ kind, change: 'removed', beforeId: x.id, afterId: null, name: x.name ?? x.id, changes: [] });
     }
   };
   // Class: compare regardless of id (experiments are copies with new ids)
-  const cc = deepDiff({ ...before.class, id: undefined, derivedFromClassId: undefined, derivedFromSnapshotId: undefined }, { ...after.class, id: undefined, derivedFromClassId: undefined, derivedFromSnapshotId: undefined });
+  const cc = deepDiff({ ...before.class, id: undefined, derivedFromClassId: undefined, derivedFromSnapshotId: undefined }, { ...after.class, id: undefined, derivedFromClassId: undefined, derivedFromSnapshotId: undefined }, '', [], ql);
   if (cc.length) out.push({ kind: 'class', change: 'changed', beforeId: before.class.id, afterId: after.class.id, name: after.class.name, changes: cc });
   cmp('ability', before.abilities, after.abilities);
   cmp('passive', before.passives, after.passives);
   cmp('weapon', before.weapons, after.weapons);
   cmp('build', before.builds, after.builds);
-  const rc = deepDiff(before.rules, after.rules);
+  const rc = deepDiff(before.rules, after.rules, '', [], ql);
   if (rc.length) out.push({ kind: 'rules', change: 'changed', beforeId: 'global', afterId: 'global', name: 'Global combat rules', changes: rc });
   cmp('scenario', before.scenarios, after.scenarios);
   cmp('target', before.balanceTargets.map((t) => ({ ...t, name: t.label })), after.balanceTargets.map((t) => ({ ...t, name: t.label })));

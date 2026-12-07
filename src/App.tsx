@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useState } from 'react';
-import { HashRouter, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { PanelLeftClose, PanelLeftOpen, Redo2, Undo2, Moon, Sun, Search, ShieldCheck, ShieldAlert, ShieldQuestion, Gem } from 'lucide-react';
 import { WORKSPACES } from './workspaces/registry';
 import { ConfirmHost, ChoiceHost } from './ui/components';
@@ -86,6 +86,13 @@ function Shell({ boot }: { boot: BootResult }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [recovery, setRecovery] = useState(boot.recoveryAvailable);
   useShortcut('mod+k', () => setSearchOpen(true));
+  const loc = useLocation();
+  const nav = useNavigate();
+  // Ctrl+Shift+S: the class builder and the Versions page handle it themselves; elsewhere open the create dialog in /versions.
+  useShortcut('mod+shift+s', () => {
+    if (loc.pathname.startsWith('/classes/') || loc.pathname.startsWith('/versions')) return false;
+    nav('/versions?tab=versions&new=1');
+  });
   useEffect(() => {
     for (const w of boot.warnings) toast(w, 'warn');
   }, [boot]);
