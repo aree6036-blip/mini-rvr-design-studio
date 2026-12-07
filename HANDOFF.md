@@ -57,13 +57,9 @@ Research Library (`src/workspaces/research/`), Ability and Passive designers (`s
 - `usageCounts(classes, weapons)` in `designer/DesignerFrame.tsx`.
 - E2E helpers in `tests/e2e/helpers.ts` (`open` dismisses the restore prompt; `setInput` commits fields).
 
-## Next tasks (suggested thread split)
-1. ~~Research Library + Ability/Passive Designers~~ (done).
-2. ~~Class Builder + Mastery + Weapons + Player Preview~~ (done).
-3. ~~Rules + Balance Lab + Comparisons + Coverage~~ (done).
-4. ~~Versions/Experiments + Import/Export + Handoff packages~~ (done).
-5. **Hardening + experimental Tank fixture E2E + PC install via Remote Control + final report** (DS-M8, DS-M9).
-Threads 2–4 depend on 1's editors only through routes (`/abilities/:id`, `/passives/:id`), so they can run in sequence on one branch, or in parallel on separate branches once GitHub exists (registry.tsx is the only shared file).
+## Next tasks
+1-4. Done. DS-M8 hardening and DS-M9 Tank fixture done (checkpoint 6, see CHANGELOG; 196 unit + 28 E2E pass).
+5. **Remaining: Windows install + launcher test on TexasLenovo via Remote Control** (PC was offline 2026-12-07 ~15:50 UTC). Code to `C:\Users\reeda\dev\mini-rvr-design-studio` (from GitHub once the repo exists, else from the bundle the owner downloads), run `Setup Design Studio.cmd`, `Start Design Studio.cmd`, check http://127.0.0.1:47820 imports 3,280 records, Ctrl+S backup lands in `%USERPROFILE%\MiniRvRDesignStudio\backups`, `Stop Design Studio.cmd`, restart. Optionally `npm run perf` there. Then update sections 2, 17 and 20 of `docs/DELIVERY_REPORT.md`.
 
 ## Owner asks outstanding
 - Create private GitHub repo `mini-rvr-design-studio` + grant Claude GitHub app access (asked 2026-12-07 06:10 UTC).
