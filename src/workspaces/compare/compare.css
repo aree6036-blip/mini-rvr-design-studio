@@ -1,0 +1,18 @@
+.cmp-table { table-layout: fixed; min-width: 640px; }
+.cmp-table th:first-child, .cmp-table td:first-child { width: 220px; position: sticky; left: 0; background: var(--panel); z-index: 2; }
+.cmp-table thead th { vertical-align: top; white-space: normal; }
+.cmp-table tr.cmp-dim th { background: var(--panel-2); color: var(--text); position: static; border-top: 1px solid var(--border-strong); }
+.cmp-table td .delta { font-size: 0.82em; color: var(--text-2); margin-left: 6px; font-variant-numeric: tabular-nums; }
+.cmp-table td .kind { margin-left: 6px; }
+.cmp-head { display: flex; flex-direction: column; gap: 4px; font-weight: 400; }
+.cmp-head select { width: 100%; min-width: 0; }
+.cmp-overrides { border: 1px dashed var(--border-strong); border-radius: var(--radius); padding: 3px 6px; }
+.cmp-overrides summary { cursor: pointer; color: var(--text-2); font-size: 0.9em; }
+.cmp-alloc { display: flex; align-items: center; gap: 4px; margin: 3px 0; }
+.cmp-banner { border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 6px 8px; background: var(--panel-2); }
+.cov-wrap { overflow: auto; max-height: 60vh; border: 1px solid var(--border); border-radius: var(--radius); }
+.cov-table th:first-child, .cov-table td:first-child { position: sticky; left: 0; background: var(--panel); z-index: 2; min-width: 220px; }
+.cov-table tr.cov-group th { background: var(--panel-2); position: static; }
+.cov-table td button.cov-cell { min-width: 44px; padding: 1px 6px; }
+.cov-table td button.cov-cell.sel { border-color: var(--accent); }
+.cov-table td.cov-none { color: var(--text-3); }

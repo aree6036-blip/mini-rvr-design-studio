@@ -42,6 +42,7 @@ export const WORKSPACES: WorkspaceDef[] = [
   { path: '/weapons', label: 'Weapon Sets', icon: Sword, section: 'design', element: lazy(() => import('./weapons/WeaponsWorkspace')), subroutes: ['/weapons/:id'] },
   { path: '/builds', label: 'Player Preview', icon: Gamepad2, section: 'design', element: lazy(() => import('./builds/BuildsWorkspace')), subroutes: ['/builds/:id'] },
   { path: '/balance', label: 'Balance Lab', icon: FlaskConical, section: 'analysis', element: lazy(() => import('./balance/BalanceWorkspace')) },
+  { path: '/compare', label: 'Compare & Coverage', icon: Columns3, section: 'analysis', element: lazy(() => import('./compare/CompareWorkspace')) },
   { path: '/rules', label: 'Combat Rules', icon: SlidersHorizontal, section: 'analysis', element: lazy(() => import('./rules/RulesWorkspace')) },
   { path: '/backup', label: 'Backup & Recovery', icon: LifeBuoy, section: 'data', element: lazy(() => import('./backup/BackupWorkspace')) },
   { path: '/settings', label: 'Settings', icon: Settings, section: 'data', element: lazy(() => import('./settings/SettingsWorkspace')) },
