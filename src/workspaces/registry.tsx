@@ -21,7 +21,7 @@
  *   /settings              Settings
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { BookOpen, Scale, CircleDot, Gamepad2, LayoutDashboard, Shield, Swords, LifeBuoy, Settings, Sword, type LucideIcon } from 'lucide-react';
+import { BookOpen, CircleDot, Columns3, FlaskConical, Gamepad2, LayoutDashboard, Shield, SlidersHorizontal, Swords, LifeBuoy, Settings, Sword, type LucideIcon } from 'lucide-react';
 
 export interface WorkspaceDef {
   path: string;
@@ -41,7 +41,8 @@ export const WORKSPACES: WorkspaceDef[] = [
   { path: '/classes', label: 'Class Builder', icon: Shield, section: 'design', element: lazy(() => import('./classes/ClassesWorkspace')), subroutes: ['/classes/:id', '/classes/:id/mastery'] },
   { path: '/weapons', label: 'Weapon Sets', icon: Sword, section: 'design', element: lazy(() => import('./weapons/WeaponsWorkspace')), subroutes: ['/weapons/:id'] },
   { path: '/builds', label: 'Player Preview', icon: Gamepad2, section: 'design', element: lazy(() => import('./builds/BuildsWorkspace')), subroutes: ['/builds/:id'] },
-  { path: '/rules', label: 'Combat Rules', icon: Scale, section: 'analysis', element: lazy(() => import('./rules/RulesWorkspace')) },
+  { path: '/balance', label: 'Balance Lab', icon: FlaskConical, section: 'analysis', element: lazy(() => import('./balance/BalanceWorkspace')) },
+  { path: '/rules', label: 'Combat Rules', icon: SlidersHorizontal, section: 'analysis', element: lazy(() => import('./rules/RulesWorkspace')) },
   { path: '/backup', label: 'Backup & Recovery', icon: LifeBuoy, section: 'data', element: lazy(() => import('./backup/BackupWorkspace')) },
   { path: '/settings', label: 'Settings', icon: Settings, section: 'data', element: lazy(() => import('./settings/SettingsWorkspace')) },
 ];

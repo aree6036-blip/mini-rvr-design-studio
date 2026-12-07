@@ -1,0 +1,15 @@
+.bal-left { padding: 8px; display: flex; flex-direction: column; gap: 8px; overflow: auto; height: 100%; }
+.bal-left h1 { font-size: 1.15em; }
+.bal-main { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.bal-body { flex: 1; overflow: auto; padding: 8px 10px; min-height: 0; }
+.bal-box { border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 8px; background: var(--panel); }
+.bal-orig { color: var(--text-3); text-decoration: line-through; margin-left: 4px; font-size: 0.9em; }
+.bal-cell { white-space: nowrap; }
+.bal-cmp { table-layout: fixed; }
+.bal-cmp th, .bal-cmp td { word-break: break-word; }
+.bal-cmp td.group { background: var(--panel-2); font-weight: 600; color: var(--text-2); }
+.bal-dims { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px; align-items: start; }
+.bal-note { border-left: 3px solid var(--accent-2); padding: 4px 8px; background: var(--panel-2); }
+.bal-pts { display: flex; align-items: center; gap: 4px; }
+.bal-pts .rank { min-width: 38px; text-align: center; font-variant-numeric: tabular-nums; }
+th[title] { cursor: help; }
