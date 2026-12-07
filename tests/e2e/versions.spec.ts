@@ -171,6 +171,9 @@ test('versions and experiments workspace', async ({ page }) => {
   await page.getByRole('button', { name: 'Create experiment', exact: true }).last().click();
   await expect(page).toHaveURL(/tab=experiments/);
   await page.goto('/#/rules');
+  // Wait for the route to actually render: pressing the shortcut while the router still shows the
+  // previous /versions page made the Versions handler run instead of the global one (flaky under load).
+  await expect(page.getByRole('heading', { name: 'Combat Rules' }).first()).toBeVisible();
   await page.keyboard.press('Control+Shift+S');
   await expect(page).toHaveURL(/#\/versions/);
   await expect(page.getByRole('dialog', { name: 'Create snapshot' })).toBeVisible();
