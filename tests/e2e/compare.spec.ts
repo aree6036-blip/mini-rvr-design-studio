@@ -207,5 +207,10 @@ test('compare and coverage workspace', async ({ page }) => {
   await expect(page.getByRole('table', { name: 'Coverage matrix' })).toBeVisible();
   await page.getByRole('tab', { name: 'Compare' }).click();
   await expect(page.getByLabel('Column 4 kind')).toBeVisible();
+  if (process.env.MRVR_SHOTS) {
+    await page.screenshot({ path: `${process.env.MRVR_SHOTS}/compare.png`, fullPage: false });
+    await page.getByRole('tab', { name: 'Coverage' }).click();
+    await page.screenshot({ path: `${process.env.MRVR_SHOTS}/coverage.png`, fullPage: false });
+  }
   expect(errors).toEqual([]);
 });

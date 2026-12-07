@@ -21,3 +21,7 @@
 - The Mastery Builder's player preview is a sandbox; it is only stored when you press "Save as build" (saved builds live in Player Preview).
 - Swapping mastery path order keeps builds' points per position, so a saved build's allocation follows the position, not the path.
 - Changing a build's class clears its class abilities, mastery actives and weapon sets.
+- Passive effects that change stats (e.g. an always-on block or armor buff) are counted in dimensions and coverage but are not folded into survivability numbers (EHP/avoidance use global rules + class overrides only).
+- Snapshot comparison columns work, but snapshots can only be created once the Versions workspace exists (DS-M6 part 2).
+- Rules editor fields build on the last rendered value; two edits faster than the live refresh can overwrite each other (not reachable by normal typing).
+- Diminishing-return steps are stored and editable but not yet applied in CC uptime estimates (CC immunity is).

@@ -26,6 +26,11 @@ Data folder default: `%USERPROFILE%\MiniRvRDesignStudio` (override `MRVR_DATA_DI
 | `src/domain/modifiers.ts` | Passive ability-modifier application (ordering documented in file) |
 | `src/domain/balance.ts` | Analytical calculators (no NaN/Infinity; units + assumptions) |
 | `src/domain/validation.ts` | Design validation, balance-target checks, warning acknowledgement, hashing |
+| `src/domain/loadout.ts` | What is evaluated: class potential, saved build (+ temporary `BuildOverrides`, never saved), snapshot (own copies), weapon set, hand-picked abilities → `Loadout` |
+| `src/domain/lab.ts` | `analyzeLoadout`: per ability original vs modified (enabled passives) analysis, target checks on modified values, passives, weapons, survivability, de-duplicated warnings |
+| `src/domain/dimensions.ts` | Nine comparison dimensions (effect polarity aware); no overall score; sums are upper bounds and unknown if any part is unknown |
+| `src/domain/coverage.ts` | Coverage matrix derived from assigned abilities, passive effects/added effects and tags; CSV export |
+| `src/db/balanceOps.ts` | Rules/scenario/target writes, warning acknowledgements, rule and scenario validation |
 | `src/domain/descriptions.ts` | Generated readable descriptions |
 | `src/domain/snapshot.ts` | Snapshot capture (deep copies), SHA-256 content hash, diffs |
 | `src/domain/schemas.ts` | zod schemas for every entity (import/backup validation, JSON Schema export) |
@@ -43,6 +48,7 @@ Data folder default: `%USERPROFILE%\MiniRvRDesignStudio` (override `MRVR_DATA_DI
 | `src/workspaces/designer/useAutosave.ts` | Optimistic autosave for classes/weapons/builds; `apply()` runs multi-record writes behind pending saves |
 | `src/workspaces/classes/` | Class Builder + Mastery Builder: `dnd.tsx` (BuilderDnd, SlotView), `LibraryPanel` (abilities/passives/research drag sources), `Inspector`, `Picker`, `MasteryColumns` |
 | `src/workspaces/weapons/` | Weapon set designer + compatibility matrix |
+| `src/workspaces/rules/`, `balance/`, `compare/` | Combat Rules, Balance Lab, Compare & Coverage (UI only; all math in the domain modules above) |
 | `src/workspaces/builds/` | Player Preview workspace and the shared `PlayerPreviewPanel` (also used in the Mastery Builder) |
 | `src/db/workspace.ts` | Workspace init, backup payload export/validate/restore, migrations |
 | `src/services/api.ts` | Service client |
@@ -77,7 +83,7 @@ Data folder default: `%USERPROFILE%\MiniRvRDesignStudio` (override `MRVR_DATA_DI
 `final = (base_or_last_set + Σadd) × (1 + Σpercent/100)`; multiple differing `set`s → conflict; < 0 clamped and flagged; unknown base stays unknown; text changes are listed, multiple replacements flagged. Conditional rules (non-`always` trigger or with conditions) are labelled conditional.
 
 ## Balance assumptions (DS-09)
-See `src/domain/balance.ts` header. Key: EHP = H/(1−m), invalid at m ≥ 1; expected damage = base × (1−target mitigation) × hit × (1 + crit% × critDmg%); area = per-target × min(nearby, effect cap, global cap); uptime = duration / cycle (cycle = max(cooldown, cast+channel, GCD)) capped 100%; hard-CC uptime limited by CC immunity; reactive passives rate = r/(1 + r·ICD) (Poisson, non-extending ICD). "Damage per cooldown second" is explicitly not DPS.
+See `src/domain/balance.ts` header. Key: EHP = H/(1−m), invalid at m ≥ 1; expected damage = base × (1−target mitigation) × hit × (1 + crit% × critDmg%); area = per-target × min(nearby, effect cap, global cap); uptime = duration / cycle (cycle = max(cooldown, cast+channel, GCD)) capped 100%; hard-CC uptime limited by CC immunity; reactive passives rate = r/(1 + r·ICD) (Poisson, non-extending ICD). "Damage per cooldown second" is explicitly not DPS. Comparison sums ("combined ... per cooldown second") assume every ability on its own cooldown with no GCD/resource competition (upper bound); any unknown contributor makes the sum unknown and the note reports the known part. Class-potential loadouts enable every default-enabled passive in all three paths at once, which no legal build can do (stated in the UI).
 
 ## Backups (DS-14)
 - Payload: `{format, formatVersion, appSchemaVersion, createdAt, workspaceId, kind, research{contentHash…}, counts, payloadHash (sha256 of stable JSON of data), data{tables…}}`.

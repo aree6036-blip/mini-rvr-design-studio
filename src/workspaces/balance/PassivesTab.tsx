@@ -1,3 +1,4 @@
+import { fmtNum } from '@/domain/quantity';
 import { Link } from 'react-router-dom';
 import type { LabPassive } from '@/domain/lab';
 import type { Id } from '@/domain/types';
@@ -34,7 +35,7 @@ export function PassivesTab({ passives, names, openKeys }: { passives: LabPassiv
             {lp.rules.map((ra, i) => {
               const rule = p.rules[i]!;
               const get = (k: string) => ra.metrics.find((m) => m.key === k);
-              const rate = ra.activationRate === null ? 'unknown' : `${(ra.activationRate * 60).toFixed(2)}/min`;
+              const rate = ra.activationRate === null ? 'unknown' : `${fmtNum(ra.activationRate * 60)}/min`;
               const contrib = ra.metrics.filter((m) => m.key.startsWith('contrib_'));
               const rest = ra.metrics.filter((m) => !m.key.startsWith('contrib_'));
               return (

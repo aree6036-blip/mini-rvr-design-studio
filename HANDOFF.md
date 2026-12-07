@@ -25,6 +25,14 @@ Read `AGENTS.md`, `ARCHITECTURE.md`, then the files you will build on: `src/doma
 - Layout: `.workspace` (padded scroll) or `.workspace.flush` + react-resizable-panels (`Group`/`Panel`/`Separator` in v4 — check the installed API) for multi-panel.
 - Add a Playwright spec per workspace in `tests/e2e/` that clicks every visible control.
 
+## Done in checkpoint 4 (DS-M5, DS-M6 part 1)
+Combat Rules `/rules` (`src/workspaces/rules/`, `?tab=rules|scenarios|targets|classes`), Balance Lab `/balance` (`src/workspaces/balance/`, deep links `?class=`, `?build=`, `?weapon=`), Compare & Coverage `/compare` (`src/workspaces/compare/`, `?tab=compare|coverage`). Reuse in later threads:
+- `resolveSubject` / `Loadout` (`src/domain/loadout.ts`) + `analyzeLoadout` (`lab.ts`) + `dimensionProfiles` + `coverageMatrix`: use these for exports/handoff (e.g. balance summary in IMPLEMENTATION_PROMPT.md, version comparison of two snapshots via `snapshotLoadout`).
+- Compare already accepts snapshot columns: once Versions creates snapshots they show up there.
+- `acknowledgeWarning` / `reopenWarning` / `partitionWarnings` for any other warning list.
+- Screenshots: `/mnt/project-files/design-studio/screenshots/` (balance-*.png, compare.png, coverage.png).
+- Parallel work pattern that worked: `git worktree add ../wt-x -b ws/x`, symlink node_modules, copy research-data, give each worker its own `MRVR_E2E_PORT`; merge conflicts only in registry.tsx.
+
 ## Done in checkpoint 3 (DS-M3, DS-M4)
 Class Builder `/classes`, `/classes/:id`, `/classes/:id/mastery` (`src/workspaces/classes/`), Weapon sets `/weapons/:id` + compatibility matrix (`src/workspaces/weapons/`), Player Preview `/builds/:id` (`src/workspaces/builds/`). Reuse in later threads:
 - `PlayerPreviewPanel` and saved `PlayerBuild`s for the Balance Lab (build's `scenarioId`, enabled passives via `activePassiveIds`).
@@ -45,7 +53,7 @@ Research Library (`src/workspaces/research/`), Ability and Passive designers (`s
 ## Next tasks (suggested thread split)
 1. ~~Research Library + Ability/Passive Designers~~ (done).
 2. ~~Class Builder + Mastery + Weapons + Player Preview~~ (done).
-3. **Rules + Balance Lab + Comparisons + Coverage** (DS-M5, DS-M6 part 1).
+3. ~~Rules + Balance Lab + Comparisons + Coverage~~ (done).
 4. **Versions/Experiments + Import/Export + Handoff packages** (DS-M6 part 2, DS-M7).
 5. **Hardening + experimental Tank fixture E2E + PC install via Remote Control + final report** (DS-M8, DS-M9).
 Threads 2–4 depend on 1's editors only through routes (`/abilities/:id`, `/passives/:id`), so they can run in sequence on one branch, or in parallel on separate branches once GitHub exists (registry.tsx is the only shared file).

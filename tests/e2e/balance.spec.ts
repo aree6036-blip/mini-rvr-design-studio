@@ -168,5 +168,12 @@ test('balance lab: subjects, scenarios, side-by-side, build overrides, tabs, war
   await page.goto('/#/balance');
   await page.getByRole('tab', { name: /^Warnings/ }).click();
   await expect(page.getByLabel('Open warnings').locator('.warn-item', { hasText: 'permanent uptime' })).toBeVisible();
+  if (process.env.MRVR_SHOTS) {
+    await page.screenshot({ path: `${process.env.MRVR_SHOTS}/balance-warnings.png` });
+    await page.getByRole('tab', { name: /^Abilities/ }).click();
+    await page.screenshot({ path: `${process.env.MRVR_SHOTS}/balance-abilities.png` });
+    await page.getByRole('tab', { name: /^Dimensions/ }).click();
+    await page.screenshot({ path: `${process.env.MRVR_SHOTS}/balance-dimensions.png` });
+  }
   expect(errors).toEqual([]);
 });

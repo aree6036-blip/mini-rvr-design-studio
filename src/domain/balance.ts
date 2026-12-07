@@ -456,8 +456,9 @@ export function survivability(ctx: BalanceContext): Metric[] {
   out.push(metric('avoidance', 'Combined avoidance chance', avoid * 100, '%', 'theoretical', ['Block, parry and dodge treated as independent rolls.']));
   const m = selfMitigation(ctx, 'physical');
   const inc = ctx.scenario.incomingDamagePerSecond;
-  const ttk = m === null || inc <= 0 ? null : s.maxHealth / (inc * (1 - m) * (1 - avoid));
-  out.push(metric('time_to_defeat', 'Time to defeat under scenario pressure (no healing)', ttk, 's', 'expected', [`Incoming ${inc} hp/s (physical) in "${ctx.scenario.name}"`], inc <= 0 ? 'not_applicable' : undefined));
+  const fullyAvoided = avoid >= 1 || (m !== null && m >= 1);
+  const ttk = m === null || inc <= 0 || fullyAvoided ? null : s.maxHealth / (inc * (1 - m) * (1 - avoid));
+  out.push(metric('time_to_defeat', 'Time to defeat under scenario pressure (no healing)', ttk, 's', 'expected', [`Incoming ${inc} hp/s (physical) in "${ctx.scenario.name}"`, 'Avoidance applied as (1 − avoidance) to all incoming damage'], inc <= 0 ? 'not_applicable' : fullyAvoided ? 'invalid' : undefined, inc <= 0 ? 'No incoming damage in this scenario.' : fullyAvoided ? '100% avoidance or mitigation: time to defeat is unbounded.' : undefined));
   return out;
 }
 
