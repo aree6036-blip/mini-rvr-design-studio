@@ -202,6 +202,7 @@ function SnapshotRow({ s, selected, onSelect }: { s: Snapshot; selected: boolean
         <span className="grow" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: s.archived ? 'line-through' : undefined }}>
           {s.name}
         </span>
+        {s.sample && <Badge tone="info" title="Sample content: removable demonstration data">sample</Badge>}
         <StatusBadge status={s.status} />
       </div>
       <div className="tiny faint">
@@ -636,6 +637,7 @@ function ExperimentsTab() {
             <div key={e.id} className={`vrow ${e.id === id ? 'sel' : ''}`} role="option" aria-selected={e.id === id} tabIndex={0} aria-label={`Experiment ${e.name}`} style={{ cursor: 'pointer', padding: '6px 8px', display: 'block' }} onClick={() => pick(e.id)} onKeyDown={(k) => (k.key === 'Enter' || k.key === ' ') && (k.preventDefault(), pick(e.id))}>
               <div className="row nowrap" style={{ gap: 6 }}>
                 <span className="grow">{e.name}</span>
+                {e.sample && <Badge tone="info" title="Sample content: removable demonstration data">sample</Badge>}
                 <Badge tone={e.status === 'active' ? 'info' : e.status === 'saved' ? 'ok' : 'warn'}>{EXP_LABEL[e.status]}</Badge>
               </div>
               <div className="tiny faint">{when(e.updatedAt)}</div>

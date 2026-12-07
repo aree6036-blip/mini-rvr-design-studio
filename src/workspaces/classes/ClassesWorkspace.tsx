@@ -6,7 +6,7 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Archive, Camera, Copy, GitBranch, Lock, Plus, Trash2, Undo2 } from 'lucide-react';
+import { Archive, Camera, FlaskConical, Copy, GitBranch, Lock, Plus, Trash2, Undo2 } from 'lucide-react';
 import { newId } from '@/domain/ids';
 import type { Ability, Archetype, ClassDesign, ClassStatOverrides, DesignStatus, Passive, PlayerBuild } from '@/domain/types';
 import { ARCHETYPES, DESIGN_STATUSES, DESIGN_STATUS_LABELS } from '@/domain/types';
@@ -17,6 +17,7 @@ import { resolvedStats } from '@/domain/balance';
 import { duplicateEntity, removeEntity, restoreArchived, saveEntity } from '@/db/repo';
 import { adaptIntoSlot, createInSlot, saveBuild, saveClass, toggleCompat } from '@/db/classOps';
 import { adaptResearch } from '@/db/annotations';
+import { fillSampleSlots, setClassSample } from '@/db/sampleOps';
 import { createNamedSnapshot, describeStatusResult, setClassStatus } from '@/db/versionOps';
 import { useAbilities, useAnnotations, useBuilds, useClass, useClasses, usePassives, useRules, useWeapons } from '@/state/data';
 import { useResearch } from '@/state/research';
@@ -384,8 +385,59 @@ function ClassBuilder({ cls, mastery }: { cls: ClassDesign; mastery: boolean }) 
         <button className="small" title="Create a named snapshot of this class (Ctrl+Shift+S)" onClick={() => void snapshotNow()}>
           <Camera size={12} /> Snapshot
         </button>
-        {c.sample && <Badge tone="info">sample</Badge>}
+        {c.sample && <Badge tone="info" title="Sample content: removable demonstration data">sample</Badge>}
         {c.archived && <Badge tone="warn">archived</Badge>}
+        {!c.sample ? (
+          <button
+            className="small"
+            title="Flag this class, its own abilities, passives, weapon sets and builds as removable sample content"
+            disabled={dis}
+            onClick={() =>
+              void attempt(async () => {
+                const r = await setClassSample(cls.id, true);
+                const m = r.marked;
+                toast(`Marked as sample: ${m.classes} class, ${m.abilities} abilities, ${m.passives} passives, ${m.weapons} weapon sets, ${m.builds} builds.${r.skipped.length ? ` Skipped (shared with your own designs): ${r.skipped.join(', ')}.` : ''}`, 'ok');
+              })
+            }
+          >
+            <FlaskConical size={12} /> Mark as sample
+          </button>
+        ) : (
+          <>
+            <button
+              className="small"
+              title="Fill the empty slots of this sample class (and its sample weapon sets) with original sample abilities and passives. Hand-made content is never replaced."
+              disabled={dis}
+              onClick={() =>
+                void attempt(async () => {
+                  const r = await fillSampleSlots(cls.id);
+                  toast(r.abilities + r.passives + r.weaponAbilities === 0 ? 'No empty slots to fill.' : `Filled empty slots with sample content: ${r.abilities} class abilities, ${r.passives} passives, ${r.weaponAbilities} weapon abilities.`, 'ok');
+                })
+              }
+            >
+              <FlaskConical size={12} /> Fill empty slots with sample content
+            </button>
+            <button
+              className="small"
+              title="Re-apply the sample flag to everything that belongs to this class, or remove it (adopt as your own design)"
+              disabled={dis}
+              onClick={() => void attempt(async () => { await setClassSample(cls.id, true); toast('Sample flags refreshed.', 'ok'); })}
+            >
+              Refresh sample marks
+            </button>
+            <button
+              className="small"
+              disabled={dis}
+              onClick={() =>
+                void confirmAction('Unmark sample?', 'This class and its own content become normal designs and will no longer be removed by "Remove sample content".', 'Unmark').then(async (ok) => {
+                  if (ok) await attempt(async () => { await setClassSample(cls.id, false); toast('Sample flags removed.', 'ok'); });
+                })
+              }
+            >
+              Unmark sample
+            </button>
+          </>
+        )}
         <Tabs
           tabs={[
             { id: 'class', label: 'Class structure' },

@@ -5,6 +5,7 @@ import { SHORTCUT_HELP } from '@/state/shortcuts';
 import { useResearchInfo } from '@/state/data';
 import { api, type ServiceStatus } from '@/services/api';
 import { APP_SCHEMA_VERSION } from '@/domain/types';
+import { SamplePanel } from './SamplePanel';
 import { ResearchImportButton } from '../transfer/ResearchImport';
 
 export default function SettingsWorkspace() {
@@ -63,6 +64,7 @@ export default function SettingsWorkspace() {
               <ResearchImportButton label={info ? 'Import updated research…' : 'Import research archive…'} />
             </div>
           </Panel>
+          <SamplePanel />
           <Panel title="About">
             <div className="kv">
               <span className="k">Application</span>

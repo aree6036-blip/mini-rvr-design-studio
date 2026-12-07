@@ -65,6 +65,7 @@ export default function BuildsWorkspace() {
                       {cMap.get(b.classId)?.name ?? 'Missing class'} · {b.masteryPoints.join('/')}
                     </div>
                   </div>
+                  {b.sample && <Badge tone="info" title="Sample content: removable demonstration data">sample</Badge>}
                   {errors > 0 && <Badge tone="danger" title="Build errors">{errors}</Badge>}
                 </div>
               );
