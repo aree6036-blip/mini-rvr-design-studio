@@ -28,3 +28,13 @@
 - Versions: undoing an approval status change keeps the locked snapshot (permanent record); locked snapshots are written outside the undo stack. Approving and creating the locked snapshot are two writes. An experiment's baseline snapshot is unlocked even for approved classes. Restore does not recreate global rules or balance targets.
 - Exports: a locked approved snapshot treats all its frozen definitions as approved scope (unknown values still unresolved); a live export uses each definition's own status. Balance-update regression tests are generic per change; passive rule metrics are not in balance_report.csv; balance-update packages cannot be imported back.
 - Imports: an imported class variant is not added to the compatibility lists of local weapon sets outside the import.
+
+## DS-M8 (hardening)
+- Accessibility: axe's `label-content-name-mismatch` (WCAG 2.5.3 label in name) is not enforced. Slots, list rows and the unknown/n-a toggles have stable descriptive accessible names ("Base slot 1: Smash", "Class Bastion") that differ from their visible text; speech-control users may need to say the accessible name. All other serious/critical axe rules pass in dark and light on the views covered by the tour; views reachable only after unusual data states (e.g. dialogs with errors) were not scanned.
+- Accessibility semantics were simplified where ARIA patterns were invalid: the research table is a labelled group of rows (no grid role), editor tabs are buttons in a group, class slots are focusable groups. Screen reader testing with a real reader was not done.
+- Keyboard: moving a slot by keyboard uses dnd-kit's Space/Arrow/Space pattern; there is no dedicated "move slot up/down" shortcut. The reachability audit is heuristic (cursor:pointer elements), not a proof.
+- Performance numbers are from a sandbox VM with a six-ability class and the 3,280-record research set; large design workspaces and Windows hardware are unmeasured.
+- A workspace stored with an older schema for which no migration is registered writes a "Before migration" backup on every start while the migration stays postponed (no migrations exist yet; the schema is still version 1).
+- The service validates backup checksums and structure but not entity schemas (the browser does that before any restore); a backup with a valid checksum and invalid entities is offered but refused on restore.
+- jsPDF's bundle contains a dead reference to a CDN URL (never fetched; blocked by the service CSP); documented in `tests/unit/offline.test.ts`.
+- Not yet verified on Windows: launcher scripts, Windows path handling of the backup-location checks, and the service on the real port 47820.

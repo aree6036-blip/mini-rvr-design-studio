@@ -32,7 +32,7 @@ test('a tour of every workspace only talks to 127.0.0.1 and works with all exter
   }
   await page.goto('/#/backup');
   await page.getByRole('button', { name: 'Create backup now' }).click();
-  await expect(page.locator('.toast').first()).toContainText(/Backup written|No changes/);
+  await expect(page.locator('.toast').filter({ hasText: /Backup written|No changes/ }).first()).toBeVisible();
 
   expect(views.length).toBeGreaterThan(30);
   expect(requests.length).toBeGreaterThan(10);

@@ -27,5 +27,22 @@ Research acceptance tests (`tests/unit/research.test.ts`) need the archive at `r
 - `transfer.test.ts` — JSON envelope round trip + schema, 14-file package + manifest hashes + determinism, exported values = snapshot values (unknown stays unknown), prompt instructions + status sections, approved scope, balance update, import preview/choices/variant remap/stale preview/transaction rollback, malicious ZIPs.
 - E2E `versions.spec.ts`, `transfer.spec.ts` — every control of Versions & Experiments and Import & Export (incl. research zip drop).
 
+## DS-M8 suites
+| Command | What |
+|---|---|
+| `npm run perf` | Only `tests/e2e/perf.spec.ts` (needs `npm run build` and the research archive); writes `test-results/perf.json` and prints it. |
+| `npm run test:a11y` | Only the axe/1366x768 spec. |
+
+- Unit `server.test.ts` — starts the real service (via tsx) on a random port with a temp data dir: loopback-only bind, foreign/missing Host (DNS rebinding), cross-origin/cross-site reads and writes, client header, content types, no CORS headers, CSP/no-sniff, static and data-endpoint path traversal, export name rules, backup location rules, size limits, malformed JSON/ZIP; durable backups: verified write, unchanged auto skip, corrupt payload rejection, truncated/flipped files on disk fail validation, approved-snapshot backups undeletable, failed write detection (`lastBackupError`, no partial files), temp-file cleanup, retention.
+- Unit `recovery.test.ts` — pre-migration backup holds the OLD data and precedes migration, no migration when the backup fails, failed migration leaves data intact, restore rolls back completely on a mid-transaction failure, empty-store detection + restore after storage removal.
+- Unit `offline.test.ts` — scans `dist/` (skipped when not built): no external script/stylesheet references, every URL string is an allow-listed inert string (namespaces, licence/docs text, jsPDF's unused pdfobject URL), no font/analytics/CDN hosts.
+- E2E `recovery.spec.ts` — Ctrl+S backup on disk, IndexedDB deletion + new browser profile offered restore (research comes back via the service archive), corrupt newest backups skipped/flagged/unrestorable, failed (500) and unreachable service backups shown as failures and recovered, restore writes "Before restore" and keeps later work in it, schema-0 workspace gets a pre-migration backup and stays intact.
+- E2E `offline.spec.ts` — seeds a design, tours every workspace and tab, exports ZIP/PDF and creates a backup with every non-127.0.0.1 request aborted and recorded: asserts none were made.
+- E2E `a11y.spec.ts` — axe (`@axe-core/playwright` 4.14.1, WCAG 2.0/2.1 A and AA) on every workspace view, dark and light, failing on serious/critical (reports unique offending nodes, also written to `test-results/a11y-<theme>.txt`); 1366x768 tour: no horizontal page overflow, shell inside the viewport, heading/title visible on every view.
+- E2E `keyboard.spec.ts` — `?` dialog, toolbar button, Settings list, all G-then-letter chords, chords/`?` ignored while typing; audit that no clickable (cursor:pointer) element in `main` lacks keyboard access; visible focus ring while tabbing; create/duplicate/switch editor tabs/slot select/Ctrl+F/arrow keys by keyboard.
+- E2E `perf.spec.ts` — see DEVELOPMENT_STATUS.md for results and environment.
+
+Run E2E with `MRVR_E2E_PORT=<port>` when another run uses the default port. A killed Playwright run can leave its service process behind; kill `server/dist/main.js --port <port>` before re-running.
+
 ## Latest results
 See `DEVELOPMENT_STATUS.md`.

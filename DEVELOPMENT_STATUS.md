@@ -1,6 +1,6 @@
 # Development status
 
-_Last updated: 2026-12-07 (thread "Build Design Studio versioning and exports", checkpoint 5)._
+_Last updated: 2026-12-07 (DS-M8 recovery and hardening)._
 
 | Phase | Status |
 |---|---|
@@ -12,14 +12,35 @@ _Last updated: 2026-12-07 (thread "Build Design Studio versioning and exports", 
 | DS-M5 Rules & Balance Lab | **Done**: `/rules` (global rules, scenarios, balance targets, class override matrix), `/balance` (Balance Lab: abilities, side-by-side, passives, survivability & weapons, dimensions, warnings with acknowledgements) |
 | DS-M6 Comparisons & Versioning | **Done**: `/compare` + coverage (part 1); `/versions` named snapshots with change notes, archive, approval locking (locked snapshot + approved-snapshot backup), restore as new draft (variants only for changed deps, locked weapons get variants), version diff, experiments (from class or snapshot, hypothesis, compare with original, save, archive), Ctrl+Shift+S. See `docs/VERSIONS.md` |
 | DS-M7 Handoff & import/export | **Done**: `/transfer` exports (JSON envelope + JSON Schemas, Markdown, CSV, PDF, 14-file ZIP implementation package with manifest hashes and exact dependency revisions, IMPLEMENTATION_PROMPT.md, targeted balance update between two versions), imports (abilities, passives, weapons, classes, balance configs, backups, research) with preview, per-record skip/update/variant/compare, one transaction, pre-import backup, safety limits; history. See `docs/IMPORT_EXPORT.md` |
-| DS-M8 Hardening | Partial (service security tests, backup tests) |
+| DS-M8 Recovery and hardening | **Done in the sandbox** (backup/recovery E2E + unit tests for spec 24.7, service security tests, axe accessibility in both themes, 1366x768 tour, shortcut help + G-chords, offline verification, measured performance report, flaky test fixed). Not yet verified on the owner's Windows PC (see below) |
 | DS-M9 E2E Tank fixture + PC install | Not started |
 
 ## Verified results (cloud sandbox, Linux, Node 22.23, Chromium 147 headless)
-- `npm run typecheck` clean; `npm test`: 163/163 passing (12 files); `npm run test:e2e`: 13/13 passing (checkpoint 5).
+- `npm run typecheck` clean; `npm test`: 184/184 passing (15 files); `npm run test:e2e`: 26 tests (checkpoint DS-M8; 25 passed in the first full run, the one failure was a test-only toast assertion that was fixed and re-run green).
 - Research Library (sandbox Chromium): search over 3,280 records → results ≈70 ms; adding a filter ≈80 ms (includes facet recount).
 - Research archive: 3,280 records (GW2 1,766 / RoR 1,514), 53 families, 138 tags, 0 duplicate ids, 0 unresolved archetype/family/tag references, 0 unknown-as-zero values, 12 conflicts preserved.
 - Measured (sandbox, not owner hardware): research auto-import from service archive ≈1.2 s on first start; app boot to dashboard ≈1.6 s including import.
 
 ## Not yet verified
 - Windows launcher scripts (`launcher/*.ps1`) have not run on Windows yet.
+
+## Performance (DS-M8, spec section 25)
+Measured with `npm run perf` (`tests/e2e/perf.spec.ts`, results in `test-results/perf.json`) against the built app and a fresh service data directory. Environment: Linux 6.18 x64 sandbox VM, Intel Xeon 2.1 GHz x4, 17 GB RAM, Node 22.23, headless Chromium (Playwright 1.63), viewport 1920x1080. **These are sandbox numbers, not the owner's PC.** Times are wall-clock from the test unless marked "in-page" (in-page clock, DOM settled; no Playwright latency).
+
+| Spec item | Measured | What exactly |
+|---|---|---|
+| Initial import | 2.1 s | empty browser store, 3,280-record archive fetched from the service, parsed and written to IndexedDB, until the dashboard shows 3,280 (includes page load) |
+| Startup (data present) | 0.88 s median (0.87-0.88 s over 5 reloads) | reload until the dashboard shows data |
+| Search response | 22-44 ms (max 44 ms over 5 queries: shield, heal, knockback, bleed, "a") | in-page: input event to settled results list over 3,280 records |
+| Class editing responsiveness | 33 ms median/p95 per keystroke (two animation frames at 60 Hz, so frame-bound) | typing in the class name of a six-ability class open in the builder |
+| Balance recalculation | 7.8 ms median, 9.9 ms max for a scenario change; tab switches 45-56 ms | in-page, six-ability class, 10 scenario changes that altered the output (2 changes did not alter visible text and are not counted) |
+| Backup creation | 0.93 s (18.6 KB file) | click to confirmation: export, POST, atomic write with fsync, read-back verification |
+| Export duration | JSON 60 ms, Markdown 88 ms, 14-file ZIP package 76 ms, PDF 189 ms | six-ability class, saved through the service |
+
+Not measured: a large design workspace (hundreds of classes/abilities), backup/export of such a workspace, the very first browser launch, anything on Windows or on slower hardware. The spec lists no numeric targets; the test only enforces generous sanity ceilings (import 90 s, startup 20 s, search/balance 5 s, keystroke p95 1 s, backup 30 s, export 60 s).
+
+## DS-M8 verification summary (sandbox)
+- Recovery (spec 24.7): automatic/manual durable backups on disk, failed-backup detection (500 and unreachable service, status never claims protection), corrupt/truncated/tampered backup rejection (service validate, preview, restore from file, and skipped by the start-up recovery offer), restore never touches the working store on failure (single transaction, rollback test) and writes a "Before restore" backup that can be restored again, recovery after IndexedDB deletion and in a brand-new browser profile, pre-migration backup (and no migration when the backup fails), interrupted temp-file writes cleaned up, retention keeps manual/approved/newest.
+- Service security: loopback bind, Host allow-list, cross-origin/cross-site reads and writes refused, no CORS headers, path traversal on static and data endpoints, size limits, strict names (`tests/unit/server.test.ts`).
+- Offline: a full tour with every non-127.0.0.1 request aborted and recorded: 0 external requests; `dist/` contains no external resource references (inert strings only; see TESTING.md).
+- Accessibility: axe WCAG 2.0/2.1 A+AA, no serious/critical violations on 40+ views (every workspace and tab, deep links) in dark and light theme (one rule intentionally not enforced, see KNOWN_LIMITATIONS); 1366x768 shows no horizontal overflow.
