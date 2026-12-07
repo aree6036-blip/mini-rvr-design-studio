@@ -103,12 +103,25 @@ function checkSameOrigin(req: http.IncomingMessage) {
   if (req.headers['x-mrvr-client'] !== APP_ID) throw new HttpError(403, 'Missing client header.');
 }
 
+/** Reads never need CORS: refuse API reads that a browser marks as cross-origin/cross-site. */
+function checkReadOrigin(req: http.IncomingMessage) {
+  const origin = req.headers.origin;
+  const site = req.headers['sec-fetch-site'];
+  if (origin && !ALLOWED_ORIGINS.has(String(origin))) throw new HttpError(403, 'Cross-origin request refused.');
+  if (site && site !== 'same-origin' && site !== 'none') throw new HttpError(403, 'Cross-site request refused.');
+}
+
 async function serveStatic(req: http.IncomingMessage, res: http.ServerResponse, urlPath: string) {
-  let rel = decodeURIComponent(urlPath.split('?')[0] ?? '/');
-  if (rel.includes('\0')) throw new HttpError(400, 'Bad path.');
+  let rel: string;
+  try {
+    rel = decodeURIComponent(urlPath.split('?')[0] ?? '/');
+  } catch {
+    throw new HttpError(400, 'Bad path.');
+  }
+  if (rel.includes('\0') || rel.includes('\\')) throw new HttpError(400, 'Bad path.');
   rel = path.posix.normalize(rel);
   let file = path.join(DIST, rel);
-  if (!file.startsWith(DIST)) throw new HttpError(403, 'Forbidden.');
+  if (file !== DIST && !file.startsWith(DIST + path.sep)) throw new HttpError(403, 'Forbidden.');
   let st = await fs.stat(file).catch(() => null);
   if (!st || st.isDirectory()) {
     // SPA fallback
@@ -139,6 +152,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
     return serveStatic(req, res, p);
   }
   if (m !== 'GET') checkSameOrigin(req);
+  else checkReadOrigin(req);
 
   if (p === '/api/health' && m === 'GET') return send(res, 200, { app: APP_ID, version: VERSION, startedAt, pid: process.pid });
 
@@ -187,7 +201,12 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
 
   const bm = /^\/api\/backups\/([^/]+)(\/validate)?$/.exec(p);
   if (bm) {
-    const name = decodeURIComponent(bm[1]!);
+    let name: string;
+    try {
+      name = decodeURIComponent(bm[1]!);
+    } catch {
+      throw new HttpError(400, 'Invalid backup name.');
+    }
     if (bm[2] && m === 'POST') {
       const text = await storage.readBackup(name);
       let obj: unknown;

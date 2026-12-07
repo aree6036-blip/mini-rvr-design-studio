@@ -69,8 +69,18 @@ export async function bootstrap(): Promise<BootResult> {
   if (workspaceEmpty && serviceOnline) {
     try {
       const { backups } = await api.listBackups();
-      const best = backups.find((b) => b.kind !== 'pre-restore') ?? backups[0];
-      if (best) recoveryAvailable = { name: best.name, createdAt: best.createdAt, kind: best.kind };
+      // Offer the newest backup whose checksum verifies; corrupt files are skipped (and reported).
+      const candidates = [...backups.filter((b) => b.kind !== 'pre-restore'), ...backups.filter((b) => b.kind === 'pre-restore')];
+      let skipped = 0;
+      for (const b of candidates.slice(0, 8)) {
+        const v = await api.validateBackup(b.name).catch(() => ({ ok: false }));
+        if (v.ok) {
+          recoveryAvailable = { name: b.name, createdAt: b.createdAt, kind: b.kind };
+          break;
+        }
+        skipped++;
+      }
+      if (skipped) warnings.push(`${skipped} newer backup file(s) failed validation (corrupt) and were skipped. See Backup and Recovery.`);
     } catch {
       /* ignore */
     }
