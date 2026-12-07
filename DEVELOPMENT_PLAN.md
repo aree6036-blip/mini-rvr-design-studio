@@ -35,12 +35,12 @@ Archive inspected; repo; React/TS/Vite; Dexie store; local service (backups, res
 - Global rules editor (`CombatRules`, provisional flag banner), class stat overrides (in Class Builder), scenario profiles (5 built-in editable + custom CRUD), balance targets CRUD (metric, scope, min/max).
 - Balance Lab: pick class/build/abilities + scenario; per-ability metrics (`analyzeAbility`), passive estimates (`analyzePassive`), survivability (`survivability`), weapon auto-attack (`analyzeWeapon`), original vs modified values (`applyModifiers` with build's enabled passives), multi-ability side-by-side comparison (no mixed-unit single chart/score), warnings (`validate*`, `checkTargets`) with acknowledge/dismiss + justification (`acks` table, re-open when `inputsHash` changes).
 
-## DS-M6 Comparisons & Versioning (`/compare`, `/versions`) — spec §17-18
+## DS-M6 Comparisons & Versioning (`/compare`, `/versions`) — spec §17-18 — DONE
 - Compare classes / versions / snapshots / builds / weapons / allocations / passive toggles / scenarios side by side by dimension (offense, survivability, healing, ally protection, CC, mobility, group support, enemy suppression, siege utility); no overall score.
 - Coverage matrix: mechanics (effect types + tags) × classes, derived from actual assignments; filters base / mastery / weapon / current build.
 - Snapshots (`createSnapshot`; Ctrl+Shift+S), named versions with change notes, archive, approved locking (approving a class → locked snapshot + 'approved-snapshot' backup), restore snapshot as new draft (recreate changed deps as variants), version diff (`diffContent`), experiments (duplicate class/snapshot → working class, hypothesis, compare with original, save/archive).
 
-## DS-M7 Handoff, import/export (`/transfer`) — spec §19
+## DS-M7 Handoff, import/export (`/transfer`) — spec §19 — DONE
 - Exports: JSON (versioned, zod-valid, JSON Schema via `jsonSchemaFor`), Markdown, CSV, PDF (jspdf + autotable), ZIP (fflate) class implementation package exactly as spec §19.4 file list, manifest with versions + hashes, generated IMPLEMENTATION_PROMPT.md (§19.5: approved vs provisional vs unresolved), targeted balance update diff between two versions (§19.6).
 - Imports: research (done: `ResearchImportButton`), abilities, passives, weapons, classes, balance configs, full backups; preview new/changed/conflicts/missing deps/invalid; conflict choices skip/update/variant/compare; transactional; pre-import backup.
 

@@ -49,6 +49,8 @@ Data folder default: `%USERPROFILE%\MiniRvRDesignStudio` (override `MRVR_DATA_DI
 | `src/workspaces/classes/` | Class Builder + Mastery Builder: `dnd.tsx` (BuilderDnd, SlotView), `LibraryPanel` (abilities/passives/research drag sources), `Inspector`, `Picker`, `MasteryColumns` |
 | `src/workspaces/weapons/` | Weapon set designer + compatibility matrix |
 | `src/workspaces/rules/`, `balance/`, `compare/` | Combat Rules, Balance Lab, Compare & Coverage (UI only; all math in the domain modules above) |
+| `src/db/versionOps.ts` + `src/workspaces/versions/` | Snapshots, approval path (`setClassStatus`), restore as draft, experiments, diffs (`docs/VERSIONS.md`) |
+| `src/domain/export/` + `src/db/transferImport.ts` + `src/workspaces/transfer/` | Pure exporters (JSON/MD/CSV/PDF/ZIP package/prompt/balance update) over `ExportInput` from a live class or snapshot; validated transactional imports (`docs/IMPORT_EXPORT.md`) |
 | `src/workspaces/builds/` | Player Preview workspace and the shared `PlayerPreviewPanel` (also used in the Mastery Builder) |
 | `src/db/workspace.ts` | Workspace init, backup payload export/validate/restore, migrations |
 | `src/services/api.ts` | Service client |

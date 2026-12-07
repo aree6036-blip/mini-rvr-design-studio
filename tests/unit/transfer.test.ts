@@ -431,3 +431,24 @@ describe('types used by tests', () => {
     expect(p).toBeNull();
   });
 });
+
+describe('approved scope', () => {
+  it('treats every known definition in a locked approved snapshot as approved', async () => {
+    const db = await freshDb();
+    const { cls, slam, taunt } = await seed(db);
+    const approved = await createSnapshot({ ...(await db.classes.get(cls.id))!, status: 'approved' }, await data(db), { name: 'v1 approved', status: 'approved' });
+    expect(approved.locked).toBe(true);
+    const m = buildModel(snapshotInput(approved, { exportedAt: AT }));
+    expect(m.abilities.get(slam.id)!.approval).toBe('approved'); // draft live status, frozen in approved snapshot
+    expect(m.abilities.get(taunt.id)!.approval).toBe('unresolved'); // unknown cooldown stays unresolved
+    const draft = buildModel(snapshotInput(await snapshotOf(db, cls.id, 'draft'), { exportedAt: AT }));
+    expect(draft.abilities.get(slam.id)!.approval).toBe('provisional');
+  });
+  it('warns when exporting the live design of an approved class', async () => {
+    const db = await freshDb();
+    const { cls } = await seed(db);
+    const live = { ...(await db.classes.get(cls.id))!, status: 'approved' as const };
+    const m = buildModel(await liveInput(live, await data(db), { exportedAt: AT }));
+    expect(m.unresolved.some((u) => u.includes('export the approved snapshot'))).toBe(true);
+  });
+});

@@ -25,3 +25,6 @@
 - Snapshot comparison columns work, but snapshots can only be created once the Versions workspace exists (DS-M6 part 2).
 - Rules editor fields build on the last rendered value; two edits faster than the live refresh can overwrite each other (not reachable by normal typing).
 - Diminishing-return steps are stored and editable but not yet applied in CC uptime estimates (CC immunity is).
+- Versions: undoing an approval status change keeps the locked snapshot (permanent record); locked snapshots are written outside the undo stack. Approving and creating the locked snapshot are two writes. An experiment's baseline snapshot is unlocked even for approved classes. Restore does not recreate global rules or balance targets.
+- Exports: a locked approved snapshot treats all its frozen definitions as approved scope (unknown values still unresolved); a live export uses each definition's own status. Balance-update regression tests are generic per change; passive rule metrics are not in balance_report.csv; balance-update packages cannot be imported back.
+- Imports: an imported class variant is not added to the compatibility lists of local weapon sets outside the import.

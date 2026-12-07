@@ -28,6 +28,11 @@ export interface ExportSourceInfo {
   label: string;
   note: string;
   createdAt: string | null;
+  /**
+   * True when the source is a locked approved/implemented snapshot: its frozen copies of every
+   * dependency are the approved scope, whatever the live status of each definition was.
+   */
+  approvedScope?: boolean;
 }
 
 export interface ExportInput {
@@ -52,7 +57,7 @@ export function historyFromSnapshots(snaps: Snapshot[]): ChangeLogEntry[] {
 export function snapshotInput(s: Snapshot, opts: { exportedAt: string; version?: string; history?: ChangeLogEntry[] }): ExportInput {
   return {
     content: s.content,
-    source: { classId: s.classId, snapshotId: s.id, contentHash: s.contentHash, label: s.name, note: s.note, createdAt: s.createdAt },
+    source: { classId: s.classId, snapshotId: s.id, contentHash: s.contentHash, label: s.name, note: s.note, createdAt: s.createdAt, approvedScope: s.locked && isApprovedStatus(s.status) },
     exportedAt: opts.exportedAt,
     version: opts.version ?? defaultVersion(s.content),
     history: opts.history ?? historyFromSnapshots([s]),
@@ -128,9 +133,9 @@ export function weaponUnknowns(w: WeaponSet): string[] {
   return unknownPaths({ baseDamage: w.baseDamage, attackInterval: w.attackInterval, attackRange: w.attackRange });
 }
 
-export function classifyItem(status: DesignStatus, unknowns: string[]): ItemApproval {
+export function classifyItem(status: DesignStatus, unknowns: string[], approvedScope = false): ItemApproval {
   if (unknowns.length > 0) return 'unresolved';
-  return isApprovedStatus(status) ? 'approved' : 'provisional';
+  return approvedScope || isApprovedStatus(status) ? 'approved' : 'provisional';
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -180,20 +185,21 @@ export interface DesignModel {
 export function buildModel(input: ExportInput): DesignModel {
   const c = input.content;
   const cls = c.class;
+  const scope = input.source.approvedScope === true;
   const abilities = new Map<Id, ItemInfo<Ability>>();
   for (const a of c.abilities) {
     const u = abilityUnknowns(a);
-    abilities.set(a.id, { entity: a, unknowns: u, approval: classifyItem(a.status, u) });
+    abilities.set(a.id, { entity: a, unknowns: u, approval: classifyItem(a.status, u, scope) });
   }
   const passives = new Map<Id, ItemInfo<Passive>>();
   for (const p of c.passives) {
     const u = passiveUnknowns(p);
-    passives.set(p.id, { entity: p, unknowns: u, approval: classifyItem(p.status, u) });
+    passives.set(p.id, { entity: p, unknowns: u, approval: classifyItem(p.status, u, scope) });
   }
   const weapons = new Map<Id, ItemInfo<WeaponSet>>();
   for (const w of c.weapons) {
     const u = weaponUnknowns(w);
-    weapons.set(w.id, { entity: w, unknowns: u, approval: classifyItem(w.status, u) });
+    weapons.set(w.id, { entity: w, unknowns: u, approval: classifyItem(w.status, u, scope) });
   }
   const nameOf = (id: Id) => abilities.get(id)?.entity.name ?? passives.get(id)?.entity.name ?? weapons.get(id)?.entity.name ?? (id === cls.id ? cls.name : id);
 
@@ -247,6 +253,8 @@ export function buildModel(input: ExportInput): DesignModel {
   for (const a of abilities.values()) addUnknowns('Ability', a.entity.name, a.unknowns);
   for (const p of passives.values()) addUnknowns('Passive', p.entity.name, p.unknowns);
   for (const w of weapons.values()) addUnknowns('Weapon', w.entity.name, w.unknowns);
+  if (input.source.snapshotId === null && isApprovedStatus(cls.status))
+    unresolved.push('This export is the live working design of an approved class. Shared definitions may have changed since approval; export the approved snapshot for the authoritative approved values.');
   if (c.rules.provisional) unresolved.push('Global combat rules are provisional placeholders, not approved balance values.');
   const unspec = (field: keyof Ability, label: string) => {
     const names = c.abilities.filter((a) => !String(a[field]).trim()).map((a) => a.name);
@@ -262,7 +270,7 @@ export function buildModel(input: ExportInput): DesignModel {
   const data = { classes: [cls], abilities: c.abilities, passives: c.passives, weapons: c.weapons, builds: c.builds };
   const loadout = classLoadout(cls, data);
   const incomplete = baseSlots.some((x) => !x.item) || paths.some((p) => p.nodes.some((n) => !n.ability && !n.passive));
-  const classApproval: ItemApproval = incomplete ? 'unresolved' : isApprovedStatus(cls.status) ? 'approved' : 'provisional';
+  const classApproval: ItemApproval = incomplete ? 'unresolved' : scope || isApprovedStatus(cls.status) ? 'approved' : 'provisional';
   return { input, cls, classApproval, abilities, passives, weapons, baseSlots, paths, compatibleWeapons, warnings, unresolved, loadout, rulesProvisional: c.rules.provisional, nameOf };
 }
 
