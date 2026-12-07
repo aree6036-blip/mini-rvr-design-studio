@@ -1,0 +1,38 @@
+# HANDOFF — continue here
+
+## Where things are
+- Code: this repo. Until the GitHub repo `aree6036-blip/mini-rvr-design-studio` exists, the latest state is a git bundle in project files: `/mnt/project-files/design-studio/mini-rvr-design-studio.bundle` (restore: `git clone /mnt/project-files/design-studio/mini-rvr-design-studio.bundle mini-rvr-design-studio`).
+- Research archive for tests: copy `/mnt/project-files/combat-research/mini-rvr-research.zip` to `research-data/` (gitignored). Never commit it.
+- Owner spec: project thread root message `cmsg_01YK9TZ7PdzH6RiAvgMtQ5gTHHeTwdLQ5tdXdEqx74f3GA`. Condensed checklists: `DEVELOPMENT_PLAN.md`.
+- Project memory note: `/channel_private/design-studio.md`.
+
+## Start of a new session
+```
+npm ci
+cp /mnt/project-files/combat-research/mini-rvr-research.zip research-data/   # mkdir research-data first
+npm run typecheck && npm test && npm run build && npm run test:e2e
+```
+Read `AGENTS.md`, `ARCHITECTURE.md`, then the files you will build on: `src/domain/types.ts`, `src/domain/effects.ts`, `src/db/repo.ts`, `src/state/data.ts`, `src/state/research.ts`, `src/ui/components.tsx`, `src/workspaces/registry.tsx`.
+
+## Conventions for workspace work
+- One folder per workspace under `src/workspaces/<name>/` with a default-exported `<Name>Workspace.tsx`; add ONE registry line in `registry.tsx` when the workspace is complete (nav is generated from it; route contracts are listed there).
+- Reads: hooks in `src/state/data.ts`. Writes: `saveEntity` / `write` / `createVariant` / `removeEntity` / `duplicateEntity` from `src/db/repo.ts` (use `{ coalesce: true }` for field edits so typing makes one undo step).
+- Numbers: `QuantityInput` + `fmtQ`; never coerce unknown to 0.
+- Dialogs: `Dialog`, `confirmAction`, `chooseAction` (shared-ability "Update shared / Create variant"), `toast`/`attempt`.
+- Persisted filters/view modes: `useViewState(key, initial)`.
+- Shortcuts: `useShortcut('mod+d', ...)` etc. (Ctrl+S/Ctrl+Z/Ctrl+K already global).
+- Icons: `AbilityIcon` / `EntityIcon` (colour + shape by kind).
+- Layout: `.workspace` (padded scroll) or `.workspace.flush` + react-resizable-panels (`Group`/`Panel`/`Separator` in v4 — check the installed API) for multi-panel.
+- Add a Playwright spec per workspace in `tests/e2e/` that clicks every visible control.
+
+## Next tasks (suggested thread split)
+1. **Research Library + Ability/Passive Designers** (DS-M1, DS-M2).
+2. **Class Builder + Mastery + Weapons + Player Preview** (DS-M3, DS-M4).
+3. **Rules + Balance Lab + Comparisons + Coverage** (DS-M5, DS-M6 part 1).
+4. **Versions/Experiments + Import/Export + Handoff packages** (DS-M6 part 2, DS-M7).
+5. **Hardening + experimental Tank fixture E2E + PC install via Remote Control + final report** (DS-M8, DS-M9).
+Threads 2–4 depend on 1's editors only through routes (`/abilities/:id`, `/passives/:id`), so they can run in sequence on one branch, or in parallel on separate branches once GitHub exists (registry.tsx is the only shared file).
+
+## Owner asks outstanding
+- Create private GitHub repo `mini-rvr-design-studio` + grant Claude GitHub app access (asked 2026-12-07 06:10 UTC).
+- PC must be on for the final install test (launcher via Remote Control in `C:\Users\reeda\dev\mini-rvr-design-studio`).
