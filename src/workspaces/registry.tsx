@@ -20,7 +20,7 @@
  *   /settings              Settings
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { LayoutDashboard, LifeBuoy, Settings, type LucideIcon } from 'lucide-react';
+import { BookOpen, LayoutDashboard, LifeBuoy, Settings, type LucideIcon } from 'lucide-react';
 
 export interface WorkspaceDef {
   path: string;
@@ -34,6 +34,7 @@ export interface WorkspaceDef {
 
 export const WORKSPACES: WorkspaceDef[] = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard, section: 'home', element: lazy(() => import('./dashboard/DashboardWorkspace')) },
+  { path: '/research', label: 'Research Library', icon: BookOpen, section: 'research', element: lazy(() => import('./research/ResearchWorkspace')) },
   { path: '/backup', label: 'Backup & Recovery', icon: LifeBuoy, section: 'data', element: lazy(() => import('./backup/BackupWorkspace')) },
   { path: '/settings', label: 'Settings', icon: Settings, section: 'data', element: lazy(() => import('./settings/SettingsWorkspace')) },
 ];
