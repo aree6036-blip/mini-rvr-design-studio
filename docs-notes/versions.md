@@ -16,6 +16,7 @@ Route `/versions` (`src/workspaces/versions/VersionsWorkspace.tsx`, `DiffView.ts
 Ctrl+Shift+S: Class Builder (snapshots the open class immediately, auto name), `/versions` (opens dialog), elsewhere (`App.tsx` Shell) navigates to `/versions?new=1`.
 
 ## Limitations
+- Approved/implemented live weapon sets are never edited by restore or experiment creation: when the new class needs to be compatible with one, an independent weapon variant is created instead (reason `locked`).
 - Experiment baseline snapshots are unlocked (so creation stays undoable) even for approved classes.
 - Restore does not recreate global rules/targets (they are global); missing scenarios used by restored builds are re-added.
 - Text fields (hypothesis/notes/snapshot note) save on blur, like other TextArea fields.

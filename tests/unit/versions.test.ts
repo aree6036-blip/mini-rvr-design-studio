@@ -183,6 +183,39 @@ describe('restore as new draft', () => {
     expect(r.class.name).toBe('Again');
   });
 
+  it('never edits an approved live weapon: it is recreated as a variant compatible with the restored class', async () => {
+    const db = await freshDb();
+    const { w, c } = await seed(db);
+    const snap = await createNamedSnapshot(c.id, { name: 'v1' }, db);
+    const approved = await saveEntity({ ...(await db.weapons.get(w.id))!, status: 'approved' as const }, { db });
+    const before = JSON.stringify(await db.weapons.get(w.id));
+    const r = await restoreSnapshotAsDraft(snap.id, {}, db);
+    expect(JSON.stringify(await db.weapons.get(w.id))).toBe(before);
+    const wv = r.variants.find((x) => x.kind === 'weapon')!;
+    expect(wv).toMatchObject({ originalId: approved.id, reason: 'locked' });
+    expect((await db.weapons.get(wv.variantId))!.compatibleClassIds).toEqual([r.class.id]);
+    const builds = await db.builds.where('classId').equals(r.class.id).toArray();
+    expect(builds[0]!.weaponSetIds[0]).toBe(wv.variantId);
+  });
+
+  it('experiments from a class never edit approved weapons either', async () => {
+    const db = await freshDb();
+    const { w, c } = await seed(db);
+    await saveEntity({ ...(await db.weapons.get(w.id))!, status: 'approved' as const }, { db });
+    const before = JSON.stringify(await db.weapons.get(w.id));
+    const r = await createExperiment({ kind: 'class', classId: c.id }, { name: 'Exp' }, db);
+    expect(JSON.stringify(await db.weapons.get(w.id))).toBe(before);
+    expect(r.variants).toHaveLength(1);
+    const wv = (await db.weapons.get(r.variants[0]!.variantId))!;
+    expect(wv.compatibleClassIds).toEqual([r.workingClass.id]);
+    const builds = await db.builds.where('classId').equals(r.workingClass.id).toArray();
+    expect(builds[0]!.weaponSetIds[0]).toBe(wv.id);
+    // the comparison with the original shows only the (honest) status difference of the weapon copy
+    const cmp = await compareExperiment(r.experiment, db);
+    const wc = cmp.changes.filter((x) => x.kind === 'weapon');
+    expect(wc.flatMap((x) => x.changes.map((p) => p.path))).toEqual(['status']);
+  });
+
   it('with nothing changed no variants are created', async () => {
     const db = await freshDb();
     const { c } = await seed(db);

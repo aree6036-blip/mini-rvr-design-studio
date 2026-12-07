@@ -164,7 +164,7 @@ function RestoreReport({ result, onClose, onOpen }: { result: RestoreResult; onC
         {result.builds.length > 0 && <div>{result.builds.length} saved build(s) were restored for the new class.</div>}
         {result.variants.length ? (
           <>
-            <div>{result.variants.length} definition(s) differ from the snapshot and were recreated as independent variants:</div>
+            <div>{result.variants.length} definition(s) differ from the snapshot (or are approved and locked) and were recreated as independent variants:</div>
             <ul aria-label="Recreated variants">
               {result.variants.map((v) => (
                 <li key={v.variantId}>
@@ -401,6 +401,7 @@ function ClassDetail({ cls, snapshots, onNewSnapshot, onOpenExperiment }: { cls:
           onClose={() => setExpOpen(false)}
           onConfirm={async (name, hypothesis) => {
             const r = await attempt(() => createExperiment({ kind: 'class', classId: cls.id }, { name, hypothesis }), 'Experiment created');
+            if (r?.variants.length) toast(`${r.variants.length} approved weapon set(s) are locked; the experiment uses independent variants of them.`, 'info');
             if (r) onOpenExperiment(r.experiment.id);
           }}
         />

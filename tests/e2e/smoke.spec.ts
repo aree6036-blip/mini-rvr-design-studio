@@ -1,9 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
-
-const ZIP = process.env.MRVR_RESEARCH_ZIP ?? path.resolve('research-data/mini-rvr-research.zip');
-const HEADERS = { 'X-MRVR-Client': 'mini-rvr-design-studio', Origin: 'http://127.0.0.1:47830' };
+import { HEADERS, ZIP } from './helpers';
 
 test.beforeAll(async ({ request }) => {
   if (existsSync(ZIP)) await request.post('/api/research/archive', { headers: { ...HEADERS, 'Content-Type': 'application/zip', 'X-File-Name': 'mini-rvr-research.zip' }, data: readFileSync(ZIP) });

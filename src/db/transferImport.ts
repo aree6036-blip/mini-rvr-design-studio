@@ -463,17 +463,22 @@ export async function applyImport(preview: ImportPreview, db: StudioDB = getDb()
           const cur = await w.get<Record<string, unknown>>(table, p.id);
           if (p.choice === 'variant') {
             const rec = remapIds(p.incoming, idMap) as Record<string, unknown>;
-            const wasLocked = LOCKED.has(String(rec.status));
-            Object.assign(rec, {
-              name: `${String(rec.name)} (imported variant)`,
-              createdAt: now,
-              updatedAt: now,
-              revision: 1,
-              archived: false,
-              variantOf: p.id,
-              changeNote: '',
-              ...(wasLocked ? { status: 'draft' } : {}),
-            });
+            if (table === 'targets') rec.label = `${String(rec.label)} (imported variant)`;
+            else if (table === 'scenarios') Object.assign(rec, { name: `${String(rec.name)} (imported variant)`, builtin: false });
+            else {
+              // Design entities (abilities, passives, weapons, classes, builds).
+              const wasLocked = LOCKED.has(String(rec.status));
+              Object.assign(rec, {
+                name: `${String(rec.name)} (imported variant)`,
+                createdAt: now,
+                updatedAt: now,
+                revision: 1,
+                archived: false,
+                variantOf: p.id,
+                changeNote: '',
+                ...(wasLocked ? { status: 'draft' } : {}),
+              });
+            }
             await w.put(table, rec as { id: string });
             result.variants++;
             continue;
@@ -486,7 +491,12 @@ export async function applyImport(preview: ImportPreview, db: StudioDB = getDb()
           } else {
             if (!cur) throw new TransferImportError(`${p.entityKind} "${p.name}" no longer exists; refresh the preview.`);
             if (LOCKED.has(String(cur.status))) throw new LockedDesignError(String(cur.name ?? p.name));
-            await w.put(table, { ...rec, revision: Number(cur.revision) + 1, updatedAt: now } as unknown as { id: string });
+            // Never overwrite local edits made after the preview was built.
+            if (p.local && stableStringify(cur) !== stableStringify(p.local)) throw new TransferImportError(`${p.entityKind} "${p.name}" changed in the workspace after the preview was built; refresh the preview.`);
+            // Keep the imported revision when it is newer, so exact versions survive a round trip.
+            const revision = Math.max(Number(cur.revision) + 1, Number(rec.revision) || 0);
+            const book = 'revision' in cur ? { revision, updatedAt: now } : {}; // balance targets carry no revision
+            await w.put(table, { ...rec, ...book } as unknown as { id: string });
             result.updated++;
           }
         }

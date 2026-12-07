@@ -165,7 +165,7 @@ export interface RestoredVariant {
   originalId: Id;
   variantId: Id;
   name: string;
-  reason: 'changed' | 'missing' | 'archived' | 'references changed';
+  reason: 'changed' | 'missing' | 'archived' | 'references changed' | 'locked';
 }
 
 export interface RestoreResult {
@@ -280,7 +280,11 @@ export async function restoreSnapshotAsDraft(snapshotId: Id, opts: RestoreOption
   for (const w of c.weapons) {
     const remappedIds = w.abilityIds.map((a) => remap(a, idMap));
     const refsChanged = remappedIds.join('|') !== w.abilityIds.join('|');
-    const reason = reasonFor(liveW.get(w.id), w) ?? (refsChanged ? 'references changed' : null);
+    const liveWeapon = liveW.get(w.id);
+    // An approved/implemented live weapon cannot gain the restored class in its compatibility list
+    // (that would edit a locked definition), so it is recreated as a variant instead.
+    const lockedCompat = !!liveWeapon && isLockedStatus(liveWeapon.status) && w.compatibleClassIds.includes(c.class.id);
+    const reason = reasonFor(liveWeapon, w) ?? (refsChanged ? 'references changed' : null) ?? (lockedCompat ? 'locked' : null);
     if (!reason) {
       reused++;
       continue;
@@ -346,8 +350,8 @@ export async function restoreSnapshotAsDraft(snapshotId: Id, opts: RestoreOption
       for (const sw of c.weapons) {
         if (!sw.compatibleClassIds.includes(c.class.id) || idMap.has(sw.id)) continue;
         const live = await w.get<WeaponSet>('weapons', sw.id);
-        if (live && !live.compatibleClassIds.includes(classId)) {
-          await w.put('weapons', { ...live, compatibleClassIds: [...live.compatibleClassIds, classId], updatedAt: t });
+        if (live && !isLockedStatus(live.status) && !live.compatibleClassIds.includes(classId)) {
+          await w.put('weapons', { ...live, compatibleClassIds: [...live.compatibleClassIds, classId], revision: live.revision + 1, updatedAt: t });
           compat.push(live.id);
         }
       }
@@ -443,17 +447,35 @@ export async function createExperiment(source: ExperimentSource, opts: { name?: 
     derivedFromSnapshotId: null,
   };
   const experiment: Experiment = { id: expId, name, hypothesis: opts.hypothesis ?? '', notes: opts.notes ?? '', baseClassId: base.id, baseSnapshotId: baseline.id, workingClassId: working.id, status: 'active', createdAt: t, updatedAt: t, sample: base.sample };
+  // Approved weapons are locked: instead of editing their compatibility list, the experiment gets independent variants.
+  const variants: RestoredVariant[] = [];
+  const weaponMap = new Map<Id, Id>();
+  const weaponVariants: WeaponSet[] = [];
+  const compatUpdates: WeaponSet[] = [];
+  for (const wp of data.weapons) {
+    if (!wp.compatibleClassIds.includes(base.id)) continue;
+    if (!isLockedStatus(wp.status)) {
+      compatUpdates.push({ ...wp, compatibleClassIds: [...wp.compatibleClassIds, working.id], revision: wp.revision + 1, updatedAt: t });
+      continue;
+    }
+    const v = asVariant(wp, 'wpn', `Weapon variant for experiment "${name}"`);
+    v.compatibleClassIds = [working.id];
+    weaponMap.set(wp.id, v.id);
+    weaponVariants.push(v);
+    variants.push({ kind: 'weapon', originalId: wp.id, variantId: v.id, name: wp.name, reason: 'locked' });
+  }
   const builds: PlayerBuild[] = data.builds
     .filter((b) => b.classId === base.id)
-    .map((b) => ({ ...structuredClone(b), id: newId('bld'), classId: working.id, createdAt: t, updatedAt: t, revision: 1, status: 'draft' as const, archived: false, variantOf: b.id }));
+    .map((b) => ({ ...structuredClone(b), id: newId('bld'), classId: working.id, createdAt: t, updatedAt: t, revision: 1, status: 'draft' as const, archived: false, variantOf: b.id, weaponSetIds: b.weaponSetIds.map((x) => remap(x, weaponMap)) }));
   await write(`Create experiment ${name}`, async (w) => {
     await w.put('snapshots', baseline);
     await w.put('classes', working);
+    for (const x of weaponVariants) await w.put('weapons', x);
+    for (const x of compatUpdates) await w.put('weapons', x);
     for (const b of builds) await w.put('builds', b);
     await w.put('experiments', experiment);
-    for (const wp of data.weapons) if (wp.compatibleClassIds.includes(base.id)) await w.put('weapons', { ...wp, compatibleClassIds: [...wp.compatibleClassIds, working.id], updatedAt: t });
   }, { db });
-  return { experiment, workingClass: working, baseline, variants: [] };
+  return { experiment, workingClass: working, baseline, variants };
 }
 
 export async function updateExperiment(id: Id, patch: Partial<Pick<Experiment, 'name' | 'hypothesis' | 'notes'>>, db: StudioDB = getDb()): Promise<Experiment> {

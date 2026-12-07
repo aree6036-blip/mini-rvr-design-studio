@@ -338,6 +338,45 @@ describe('import', () => {
     expect(await db.records.count()).toBe(snapshotBefore.r);
   });
 
+  it('update keeps the newer imported revision and refuses to overwrite edits made after the preview', async () => {
+    const src = await freshDb();
+    const { cls, slam: slam0 } = await seed(src);
+    const slam = await saveEntity({ ...slam0, designNotes: 'tuned' }, { db: src });
+    await saveEntity({ ...slam, designNotes: 'tuned again' }, { db: src });
+    const bytes = await bundleBytes(src, cls.id);
+    const incomingRev = (await src.abilities.get(slam.id))!.revision;
+    const db = await freshDb();
+    await db.abilities.put({ ...slam0, revision: 1 });
+    // Stale preview: the local record is edited after the preview was built.
+    const pv = await buildImportPreview(await parseImportFile(bytes, 'b.json'), db);
+    expect(pv.plans.find((p) => p.id === slam.id)!.choice).toBe('update');
+    await saveEntity({ ...(await db.abilities.get(slam.id))!, designNotes: 'local edit' }, { db });
+    await expect(applyImport(pv, db)).rejects.toThrow(/after the preview/);
+    expect((await db.abilities.get(slam.id))!.designNotes).toBe('local edit');
+    // Fresh preview applies and keeps the exact imported revision.
+    const pv2 = await buildImportPreview(await parseImportFile(bytes, 'b.json'), db);
+    pv2.plans.find((p) => p.id === slam.id)!.choice = 'update';
+    await applyImport(pv2, db);
+    expect((await db.abilities.get(slam.id))!.revision).toBe(incomingRev);
+  });
+
+  it('variants of balance targets get a distinct label and no design-entity fields', async () => {
+    const src = await freshDb();
+    const { cls } = await seed(src);
+    const bytes = await bundleBytes(src, cls.id);
+    const db = await freshDb();
+    await applyImport(await buildImportPreview(await parseImportFile(bytes, 'b.json'), db), db);
+    const pv = await buildImportPreview(await parseImportFile(bytes, 'b.json'), db);
+    const t = pv.plans.find((p) => p.table === 'targets')!;
+    expect(t).toBeTruthy();
+    t.choice = 'variant';
+    const res = await applyImport(pv, db);
+    const v = (await db.targets.get(res.idMap[t.id]!))! as unknown as Record<string, unknown>;
+    expect(String(v.label)).toMatch(/imported variant/);
+    expect(v.name).toBeUndefined();
+    expect(v.revision).toBeUndefined();
+  });
+
   it('imports a class package zip and verifies the manifest', async () => {
     const src = await freshDb();
     const { cls } = await seed(src);
