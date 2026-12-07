@@ -337,3 +337,9 @@ table.compare td { min-width: 160px; }
 .metric-row td.num { font-variant-numeric: tabular-nums; }
 .changed { color: var(--accent); font-weight: 600; }
 .readonly-banner { margin: 8px 14px 0; }
+.designer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 16px; align-items: start; }
+.designer-side { position: sticky; top: 0; }
+.designer-section { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
+.span2 { grid-column: span 2; }
+.ok-text { color: var(--ok); }
+@media (max-width: 1300px) { .designer-grid { grid-template-columns: minmax(0, 1fr); } .designer-side { position: static; } }

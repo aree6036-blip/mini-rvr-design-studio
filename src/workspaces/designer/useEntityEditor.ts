@@ -18,6 +18,9 @@ import { attempt } from '@/ui/toast';
 type Def = Ability | Passive;
 
 const drafts = new Map<string, Def>();
+/** Optimistic copies of unshared entities while their autosave is in flight (avoids lost edits on rapid changes). */
+const pending = new Map<string, { value: Def; count: number; savedAt?: string }>();
+const queues = new Map<string, Promise<unknown>>();
 const subs = new Set<() => void>();
 let version = 0;
 const notify = () => {
@@ -71,7 +74,11 @@ export function useEntityEditor<T extends Def>(entity: T): EntityEditor<T> {
   const local = drafts.get(entity.id) as T | undefined;
   // A stored draft older than the saved entity (e.g. after undo/restore) is still kept; the
   // designer decides via Save / Discard.
-  const draft = shared && local ? local : entity;
+  const p0 = pending.get(entity.id);
+  // Drop the optimistic copy once all saves landed and the live entity has caught up.
+  if (p0 && p0.count <= 0 && (!p0.savedAt || entity.updatedAt >= p0.savedAt)) pending.delete(entity.id);
+  const optimistic = pending.get(entity.id)?.value as T | undefined;
+  const draft = shared && local ? local : (optimistic ?? entity);
 
   const update = useCallback(
     (fn: (d: T) => T, opts: { label?: string } = {}) => {
@@ -82,8 +89,23 @@ export function useEntityEditor<T extends Def>(entity: T): EntityEditor<T> {
         notify();
         return;
       }
-      const next = fn(structuredClone(entity));
-      void attempt(() => saveEntity(next, { coalesce: true, label: opts.label ?? `Edit ${next.name}` }));
+      const cur = pending.get(entity.id);
+      const next = fn(structuredClone((cur?.value as T | undefined) ?? entity));
+      pending.set(entity.id, { value: next, count: (cur?.count ?? 0) + 1 });
+      notify();
+      // Saves for one entity are serialized so they land in edit order.
+      const prev = queues.get(entity.id) ?? Promise.resolve();
+      const run = prev
+        .then(() => attempt(() => saveEntity(next, { coalesce: true, label: opts.label ?? `Edit ${next.name}` })))
+        .then((saved) => {
+          const p = pending.get(entity.id);
+          if (!p) return;
+          p.count--;
+          if (saved) p.savedAt = saved.updatedAt;
+          else if (p.count <= 0) pending.delete(entity.id); // failed save: show the stored state
+          notify();
+        });
+      queues.set(entity.id, run);
     },
     [entity, locked, shared],
   );

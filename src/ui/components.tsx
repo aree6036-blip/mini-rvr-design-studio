@@ -114,7 +114,8 @@ export function NumberInput({ value, onChange, min, max, step, disabled, ariaLab
  */
 export function QuantityInput({ value, onChange, disabled, ariaLabel, min, allowNA = true }: { value: Quantity; onChange: (q: Quantity) => void; disabled?: boolean; ariaLabel?: string; min?: number; allowNA?: boolean }) {
   const [draft, setDraft] = useState(value.status === 'set' && value.value !== null ? String(value.value) : '');
-  useEffect(() => setDraft(value.status === 'set' && value.value !== null ? String(value.value) : ''), [value]);
+  // Depend on content, not identity: background re-renders must not wipe a value being typed.
+  useEffect(() => setDraft(value.status === 'set' && value.value !== null ? String(value.value) : ''), [value.value, value.status]);
   const commit = () => {
     const t = draft.trim();
     if (t === '') {
