@@ -21,7 +21,7 @@
  *   /settings              Settings
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { BookOpen, CircleDot, Columns3, FlaskConical, Gamepad2, History, LayoutDashboard, Shield, SlidersHorizontal, Swords, LifeBuoy, Settings, Sword, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, CircleDot, Columns3, FlaskConical, Gamepad2, History, LayoutDashboard, Shield, SlidersHorizontal, Swords, LifeBuoy, Settings, Sword, type LucideIcon } from 'lucide-react';
 
 export interface WorkspaceDef {
   path: string;
@@ -45,6 +45,7 @@ export const WORKSPACES: WorkspaceDef[] = [
   { path: '/compare', label: 'Compare & Coverage', icon: Columns3, section: 'analysis', element: lazy(() => import('./compare/CompareWorkspace')) },
   { path: '/versions', label: 'Versions & Experiments', icon: History, section: 'analysis', element: lazy(() => import('./versions/VersionsWorkspace')) },
   { path: '/rules', label: 'Combat Rules', icon: SlidersHorizontal, section: 'analysis', element: lazy(() => import('./rules/RulesWorkspace')) },
+  { path: '/transfer', label: 'Import & Export', icon: ArrowLeftRight, section: 'data', element: lazy(() => import('./transfer/TransferWorkspace')) },
   { path: '/backup', label: 'Backup & Recovery', icon: LifeBuoy, section: 'data', element: lazy(() => import('./backup/BackupWorkspace')) },
   { path: '/settings', label: 'Settings', icon: Settings, section: 'data', element: lazy(() => import('./settings/SettingsWorkspace')) },
 ];
