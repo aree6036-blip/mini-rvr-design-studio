@@ -13,10 +13,10 @@ _Last updated: 2026-12-07 (DS-M8 recovery and hardening)._
 | DS-M6 Comparisons & Versioning | **Done**: `/compare` + coverage (part 1); `/versions` named snapshots with change notes, archive, approval locking (locked snapshot + approved-snapshot backup), restore as new draft (variants only for changed deps, locked weapons get variants), version diff, experiments (from class or snapshot, hypothesis, compare with original, save, archive), Ctrl+Shift+S. See `docs/VERSIONS.md` |
 | DS-M7 Handoff & import/export | **Done**: `/transfer` exports (JSON envelope + JSON Schemas, Markdown, CSV, PDF, 14-file ZIP implementation package with manifest hashes and exact dependency revisions, IMPLEMENTATION_PROMPT.md, targeted balance update between two versions), imports (abilities, passives, weapons, classes, balance configs, backups, research) with preview, per-record skip/update/variant/compare, one transaction, pre-import backup, safety limits; history. See `docs/IMPORT_EXPORT.md` |
 | DS-M8 Recovery and hardening | **Done in the sandbox** (backup/recovery E2E + unit tests for spec 24.7, service security tests, axe accessibility in both themes, 1366x768 tour, shortcut help + G-chords, offline verification, measured performance report, flaky test fixed). Not yet verified on the owner's Windows PC (see below) |
-| DS-M9 E2E Tank fixture + PC install | Not started |
+| DS-M9 E2E Tank fixture + PC install | **Fixture + E2E done** (Experimental Tank (sample): load/remove/mark/fill, 16-step UI workflow test, `docs/DEMO_WORKFLOW.md`); **PC install via Remote Control still pending** |
 
 ## Verified results (cloud sandbox, Linux, Node 22.23, Chromium 147 headless)
-- `npm run typecheck` clean; `npm test`: 184/184 passing (15 files); `npm run test:e2e`: 26 tests (checkpoint DS-M8; 25 passed in the first full run, the one failure was a test-only toast assertion that was fixed and re-run green).
+- `npm run typecheck` clean; `npm test`: 196/196 passing (16 files); `npm run test:e2e`: 28/28 passing in one full run (checkpoint 6, DS-M8 + DS-M9 merged, 7.0 min).
 - Research Library (sandbox Chromium): search over 3,280 records → results ≈70 ms; adding a filter ≈80 ms (includes facet recount).
 - Research archive: 3,280 records (GW2 1,766 / RoR 1,514), 53 families, 138 tags, 0 duplicate ids, 0 unresolved archetype/family/tag references, 0 unknown-as-zero values, 12 conflicts preserved.
 - Measured (sandbox, not owner hardware): research auto-import from service archive ≈1.2 s on first start; app boot to dashboard ≈1.6 s including import.

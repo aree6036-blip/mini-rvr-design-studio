@@ -46,6 +46,7 @@ export async function adaptIntoSlot(
   if (reason) throw new Error(`${entry.original_name} is ${kind === 'passive' ? 'a passive' : 'an active'} record. ${reason}`);
   let def = buildAdaptation([entry], annotations, want);
   if (def.kind === 'ability') def = { ...def, category: slot.area === 'base' ? 'class' : 'mastery' };
+  if (cls.sample) def = { ...def, sample: true }; // content created inside a sample class is sample content
   const r = assignToSlot(cls, slot, def);
   if (!r.ok) throw new Error(r.reason);
   const next = bump(r.cls);
@@ -59,6 +60,7 @@ export async function adaptIntoSlot(
 /** Create a new blank definition directly in a slot. */
 export async function createInSlot(cls: ClassDesign, slot: SlotRef, def: Ability | Passive, db: StudioDB = getDb()): Promise<ClassDesign> {
   if (LOCKED.has(cls.status)) throw new LockedDesignError(cls.name);
+  if (cls.sample) def = { ...def, sample: true } as typeof def; // content created inside a sample class is sample content
   const r = assignToSlot(cls, slot, def);
   if (!r.ok) throw new Error(r.reason);
   const next = bump(r.cls);
@@ -79,7 +81,8 @@ export async function toggleCompat(weapon: WeaponSet, classId: Id, on: boolean, 
 
 /** Persist a player build (reconciled against its class first). */
 export async function saveBuild(build: PlayerBuild, cls: ClassDesign | undefined, opts: { label?: string; coalesce?: boolean; db?: StudioDB } = {}): Promise<PlayerBuild> {
-  const b = cls ? reconcileBuild(build, cls) : build;
+  let b = cls ? reconcileBuild(build, cls) : build;
+  if (cls?.sample && !b.sample) b = { ...b, sample: true }; // builds of a sample class are sample content
   return saveEntity(b, { label: opts.label ?? `Edit build ${b.name}`, coalesce: opts.coalesce ?? true, db: opts.db });
 }
 

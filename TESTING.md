@@ -43,6 +43,8 @@ Research acceptance tests (`tests/unit/research.test.ts`) need the archive at `r
 - E2E `perf.spec.ts` — see DEVELOPMENT_STATUS.md for results and environment.
 
 Run E2E with `MRVR_E2E_PORT=<port>` when another run uses the default port. A killed Playwright run can leave its service process behind; kill `server/dist/main.js --port <port>` before re-running.
+- `sample.test.ts` — fixture shape (10 base, 15 nodes, 2 weapon sets, all sample, not approved, no unknown-as-zero, validates), load/remove, owner data untouched, owner references block removal, compat cleanup, unmark keeps snapshots, mark exclusivity, inheritance, fill.
+- E2E `tank-workflow.spec.ts` — the 16-step Experimental Tank workflow (see `docs/DEMO_WORKFLOW.md`) plus Settings load/remove/blocker/undo. `MRVR_SHOTS=<dir>` saves screenshots.
 
 ## Latest results
 See `DEVELOPMENT_STATUS.md`.

@@ -65,6 +65,7 @@ export default function BuildsWorkspace() {
                       {cMap.get(b.classId)?.name ?? 'Missing class'} · {b.masteryPoints.join('/')}
                     </div>
                   </div>
+                  {b.sample && <Badge tone="info" title="Sample content: removable demonstration data">sample</Badge>}
                   {errors > 0 && <Badge tone="danger" title="Build errors">{errors}</Badge>}
                 </div>
               );
@@ -118,6 +119,7 @@ function BuildEditor({ build }: { build: PlayerBuild }) {
         </Field>
         <div className="spacer" />
         {cls && <Link className="small" to={`/classes/${cls.id}`}>Open class</Link>}
+        <Link className="small" to={`/balance?build=${build.id}`}>Open in Balance Lab</Link>
         <button
           className="small"
           onClick={() =>

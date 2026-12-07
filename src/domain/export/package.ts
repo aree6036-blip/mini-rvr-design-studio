@@ -36,6 +36,8 @@ export const manifestSchema = z.object({
   appSchemaVersion: z.number().int(),
   exportedAt: z.string(),
   className: z.string(),
+  /** Present (true) only for sample/experimental fixture exports. */
+  sample: z.boolean().optional(),
   version: z.string(),
   folder: z.string(),
   source: z.object({ classId: z.string(), snapshotId: z.string().nullable(), snapshotName: z.string().nullable(), contentHash: z.string() }),
@@ -131,6 +133,7 @@ export async function buildPackage(input: ExportInput): Promise<BuiltPackage> {
     appSchemaVersion: APP_SCHEMA_VERSION,
     exportedAt: input.exportedAt,
     className: c.class.name,
+    ...(c.class.sample ? { sample: true } : {}),
     version: input.version,
     folder,
     source: { classId: input.source.classId, snapshotId: input.source.snapshotId, snapshotName: input.source.snapshotId ? input.source.label : null, contentHash: input.source.contentHash },

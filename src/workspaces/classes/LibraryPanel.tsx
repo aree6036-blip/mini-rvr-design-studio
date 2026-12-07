@@ -218,6 +218,7 @@ export function LibraryPanel({ abilities, passives, counts, selected, onSelect, 
                   </div>
                 </div>
                 {(counts.get(x.id) ?? 0) > 0 && <Badge tone={(counts.get(x.id) ?? 0) > 1 ? 'warn' : undefined} title="Used by classes / weapon sets">{counts.get(x.id)}</Badge>}
+                {x.sample && <Badge tone="info" title="Sample content: removable demonstration data">sample</Badge>}
                 <StatusBadge status={x.status} />
               </DragRow>
             );

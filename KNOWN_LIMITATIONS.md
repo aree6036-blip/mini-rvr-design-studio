@@ -38,3 +38,5 @@
 - The service validates backup checksums and structure but not entity schemas (the browser does that before any restore); a backup with a valid checksum and invalid entities is offered but refused on restore.
 - jsPDF's bundle contains a dead reference to a CDN URL (never fetched; blocked by the service CSP); documented in `tests/unit/offline.test.ts`.
 - Not yet verified on Windows: launcher scripts, Windows path handling of the backup-location checks, and the service on the real port 47820.
+- Sample fixture: removal is all-or-nothing and blocked while owner designs use sample content; an owner build on a sample class is treated as sample content and removed with it. Marking skips definitions shared with owner designs. The E2E test uses the in-app fill action for bulk slots instead of hand-typing every definition.
+- Windows launcher / PC install via Remote Control (DS-M9) is not yet verified.
