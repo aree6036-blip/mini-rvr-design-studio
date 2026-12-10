@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import type { Metric } from '@/domain/balance';
-import type { LabAbility } from '@/domain/lab';
+import type { LabAbility, LabFollowUp } from '@/domain/lab';
+import type { Id } from '@/domain/types';
 import { SOURCE_LABELS } from '@/domain/loadout';
 import { Badge, Empty } from '@/ui/components';
 import { EntityIcon } from '@/ui/icons';
 import { fmtMetric } from '../designer/balance';
-import { metricTitle } from './shared';
+import { InactiveModifierList } from './derivedViews';
+import { MetricList, metricTitle } from './shared';
 
 export const MAX_COMPARE = 6;
 
@@ -36,7 +38,7 @@ function Cell({ mod, orig }: { mod?: Metric; orig?: Metric }) {
   );
 }
 
-export function AbilitiesTab({ abilities, openKeys, selected, setSelected, onCompare }: { abilities: LabAbility[]; openKeys: Set<string>; selected: string[]; setSelected: (v: string[]) => void; onCompare: () => void }) {
+export function AbilitiesTab({ abilities, followUps, names, openKeys, selected, setSelected, onCompare }: { abilities: LabAbility[]; followUps: LabFollowUp[]; names: (id: Id) => string; openKeys: Set<string>; selected: string[]; setSelected: (v: string[]) => void; onCompare: () => void }) {
   if (!abilities.length)
     return (
       <Empty title="No abilities to analyse">
@@ -113,6 +115,39 @@ export function AbilitiesTab({ abilities, openKeys, selected, setSelected, onCom
           })}
         </tbody>
       </table>
+      {abilities.some((a) => a.mod.inactive.length > 0) && (
+        <section className="bal-box col" style={{ gap: 4 }} aria-label="Inactive modifiers">
+          <h4>Inactive modifiers</h4>
+          <div className="tiny faint">These passive modifiers target an ability but are not applied in the evaluated state (disabled, or a condition such as the wielded weapon is false).</div>
+          {abilities
+            .filter((a) => a.mod.inactive.length > 0)
+            .map((a) => (
+              <div key={a.entry.ability.id} data-inactive-ability={a.entry.ability.id}>
+                <strong className="small">{a.entry.ability.name}</strong>
+                <InactiveModifierList inactive={a.mod.inactive} names={names} />
+              </div>
+            ))}
+        </section>
+      )}
+      <section className="col" style={{ gap: 6 }} aria-label="Conditional follow-ups">
+        <h4>Conditional follow-ups</h4>
+        {followUps.length === 0 ? (
+          <div className="small faint">No ability in this subject has a configured follow-up.</div>
+        ) : (
+          followUps.map((f) => (
+            <div role="group" key={`${f.initialId}-${f.ability.id}`} className="bal-box col" style={{ gap: 4 }} data-followup-of={f.initialId} aria-label={`Follow-up ${f.ability.name}`}>
+              <div className="row">
+                <Link to={`/abilities/${f.ability.id}`}><strong>{f.ability.name}</strong></Link>
+                <Badge tone="info">follow-up of {f.initialName}</Badge>
+                <Badge title="Not included in any per-use value or sum">analysed separately</Badge>
+              </div>
+              <div className="tiny muted">{f.note}</div>
+              <MetricList label={`${f.ability.name} follow-up metrics`} metrics={f.analysis.metrics} />
+              {f.analysis.unsupported.length > 0 && <div className="tiny warn-text">Unsupported effects: {f.analysis.unsupported.join('; ')}</div>}
+            </div>
+          ))
+        )}
+      </section>
     </div>
   );
 }

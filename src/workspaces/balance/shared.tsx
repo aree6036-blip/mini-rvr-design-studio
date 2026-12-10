@@ -22,17 +22,21 @@ export function MetricList({ metrics, label }: { metrics: Metric[]; label: strin
           <tr key={m.key} title={metricTitle(m)}>
             <td>
               {m.label}
+              {m.assumptions.some((a) => a.startsWith('Approximate')) && <> <Badge tone="warn" title="Upper bound / approximation, see assumptions">approximate</Badge></>}
+              {m.status !== 'ok' && m.note && <div className="tiny muted" data-metric-note={m.key}>{m.status === 'not_applicable' && !m.note.startsWith('Unsupported') ? 'Not applicable: ' : m.status === 'invalid' ? 'Invalid: ' : ''}{m.note}</div>}
+              {m.status === 'ok' && m.note && <div className="tiny muted">{m.note}</div>}
               {(m.assumptions.length > 0 || m.note) && (
                 <details className="tiny faint">
                   <summary>Assumptions</summary>
                   {m.assumptions.map((a) => (
                     <div key={a}>{a}</div>
                   ))}
-                  {m.note && <div>{m.note}</div>}
                 </details>
               )}
             </td>
-            <td className={`num ${m.value === null ? 'faint' : ''}`}>{fmtMetric(m)}</td>
+            <td className={`num ${m.value === null ? 'faint' : ''}`} data-metric={m.key} data-status={m.status}>
+              {m.status === 'not_applicable' && m.key.startsWith('barrier_absorbed') ? 'unsupported' : fmtMetric(m)}
+            </td>
             <td>
               <Badge tone={m.kind === 'expected' ? 'info' : undefined} title={m.kind === 'expected' ? 'Expected value under the scenario assumptions' : 'Theoretical upper bound / raw value, no scenario effects'}>
                 {m.kind}

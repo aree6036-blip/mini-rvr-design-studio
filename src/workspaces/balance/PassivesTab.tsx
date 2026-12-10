@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import type { LabPassive } from '@/domain/lab';
 import type { Id } from '@/domain/types';
 import { describeRule } from '@/domain/descriptions';
+import { REFRESH_LABELS } from '@/domain/types';
+import { allTriggers, TRIGGER_LABELS } from '@/domain/mechanics';
 import { Badge, Empty } from '@/ui/components';
 import { EntityIcon } from '@/ui/icons';
 import { fmtMetric } from '../designer/balance';
@@ -56,6 +58,10 @@ export function PassivesTab({ passives, names, openKeys }: { passives: LabPassiv
                     <span>
                       Uptime: <strong>{get('passive_uptime') ? fmtMetric(get('passive_uptime')!) : 'n/a'}</strong>
                     </span>
+                  </div>
+                  <div className="tiny muted" data-testid="rule-trigger-notes">
+                    Triggers: {allTriggers(rule.trigger).map((t) => TRIGGER_LABELS[t.type] ?? t.type).join(' or ')}
+                    {rule.trigger.type !== 'always' && <> · Refresh policy: {REFRESH_LABELS[rule.restrictions.refresh]}</>}
                   </div>
                   {rest.length + contrib.length > 0 && <MetricList label={`Rule ${i + 1} metrics`} metrics={[...rest, ...contrib]} />}
                   {ra.notes.map((n) => (
