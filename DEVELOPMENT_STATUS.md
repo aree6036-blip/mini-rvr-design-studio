@@ -1,5 +1,7 @@
 # Development status
 
+**Accepted by the owner (Aaron) on 2026-12-10.** Open question still pending: approved-snapshot export scope (DELIVERY_REPORT section 18).
+
 _Last updated: 2026-12-07 (DS-M8 recovery and hardening)._
 
 | Phase | Status |

@@ -1,6 +1,6 @@
 # Mini RvR Design Studio — Final Delivery Report (spec §30)
 
-_Date: 2026-12-07. Status: **implementation complete; verified in the cloud sandbox and installed and launcher-tested on the owner's Windows PC (TexasLenovo).**_
+_Date: 2026-12-07. **ACCEPTED by the owner 2026-12-10.** Status: **implementation complete; verified in the cloud sandbox and installed and launcher-tested on the owner's Windows PC (TexasLenovo).**_
 
 ## 1. Application overview
 A local, offline, single-user web application for researching, building, balancing, comparing, versioning and exporting Mini RvR class designs. React + Vite front end, IndexedDB (Dexie) working store, and a small loopback-only Node service that serves the app, holds the research archive and writes durable backups and exports. It is a design laboratory: no combat simulation, no Roblox integration, no cloud, accounts or AI services.
