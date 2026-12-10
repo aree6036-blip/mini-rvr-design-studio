@@ -12,9 +12,10 @@ import { buildIssues, canIncrease, computeUnlocks, hotbar, isPassiveEnabled, rec
 import { Badge, Checkbox, Select } from '@/ui/components';
 import { AbilityIcon, EntityIcon } from '@/ui/icons';
 import { MasteryColumns } from '../classes/MasteryColumns';
+import { MechanicsPreview } from './MechanicsPreview';
 import { Section } from '../designer/parts';
 
-export function PlayerPreviewPanel({ build, cls, abilities, passives, weapons, onChange, disabled, showWeapons = true, extra }: {
+export function PlayerPreviewPanel({ build, cls, abilities, passives, weapons, onChange, disabled, showWeapons = true, showMechanics = showWeapons, extra }: {
   build: PlayerBuild;
   cls: ClassDesign;
   abilities: Map<string, Ability>;
@@ -23,6 +24,8 @@ export function PlayerPreviewPanel({ build, cls, abilities, passives, weapons, o
   onChange: (b: PlayerBuild, label: string) => void;
   disabled?: boolean;
   showWeapons?: boolean;
+  /** Defaults to showWeapons (the saved-build view). Passive states, modified values, derived attributes and follow-up preview (not saved). */
+  showMechanics?: boolean;
   extra?: ReactNode;
 }) {
   const weaponMap = useMemo(() => new Map(weapons.map((w) => [w.id, w])), [weapons]);
@@ -204,6 +207,7 @@ export function PlayerPreviewPanel({ build, cls, abilities, passives, weapons, o
           </div>
         )}
       </Section>
+      {showMechanics && <MechanicsPreview build={build} cls={cls} abilities={abilities} passives={passives} weapons={weapons} />}
     </div>
   );
 }

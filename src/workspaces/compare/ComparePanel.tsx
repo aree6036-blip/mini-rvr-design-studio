@@ -9,6 +9,7 @@ import { dimensionProfiles, type DimensionProfile } from '@/domain/dimensions';
 import { partitionWarnings } from '@/domain/validation';
 import type { Metric } from '@/domain/balance';
 import type { Id } from '@/domain/types';
+import { fmtNum } from '@/domain/quantity';
 import { useAbilities, useAcks, useBuilds, useClasses, usePassives, useRules, useScenarios, useSnapshots, useTargets, useWeapons } from '@/state/data';
 import { useViewState } from '@/state/prefs';
 import { Badge, Checkbox, Empty, Select } from '@/ui/components';
@@ -203,6 +204,24 @@ export default function ComparePanel() {
           </tbody>
           {!rules && (
             <tbody><tr><td colSpan={columns.length + 1} className="faint">Loading rules…</td></tr></tbody>
+          )}
+          {results.some((r) => r.report) && (
+            <tbody data-dimension="derived">
+              <tr className="cmp-dim"><th colSpan={columns.length + 1}>Derived attributes (enabled passives, active weapon applied; conditional effects not applied)</th></tr>
+              {[
+                { key: 'armor', label: 'Armor rating', get: (d: LabReport['derived']) => d.attributes.find((a) => a.key === 'armor')?.modified ?? null, unit: '' },
+                { key: 'mitigation_armor', label: 'Physical mitigation from armor', get: (d: LabReport['derived']) => d.survivability.find((x) => x.key === 'mitigation_armor')?.modified ?? null, unit: '%' },
+                { key: 'incoming_crit_multiplier', label: 'Expected incoming crit damage multiplier', get: (d: LabReport['derived']) => d.survivability.find((x) => x.key === 'incoming_crit_multiplier')?.modified ?? null, unit: 'x' },
+              ].map((row) => (
+                <tr key={row.key} data-derived-row={row.key}>
+                  <td>{row.label}</td>
+                  {results.map((r) => {
+                    const v = r.report ? row.get(r.report.derived) : null;
+                    return <td key={r.col.id} className={`num ${v === null ? 'faint' : ''}`}>{r.report ? (v === null ? 'unknown' : `${row.unit === 'x' ? '×' : ''}${fmtNum(v, 2)}${row.unit === '%' ? '%' : ''}`) : '-'}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
           )}
           {dims.map((d) => {
             const profs = results.map((r) => r.profiles.find((p) => p.dimension === d));

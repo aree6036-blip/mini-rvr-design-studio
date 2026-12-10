@@ -16,6 +16,7 @@ import { SplitLayout, SplitPane } from '@/ui/split';
 import { ScenarioSelect } from '../designer/balance';
 import { AbilitiesTab } from './AbilitiesTab';
 import { CompareTab } from './CompareTab';
+import { DerivedTab } from './DerivedTab';
 import { DimensionsTab } from './DimensionsTab';
 import { PassivesTab } from './PassivesTab';
 import { ScenarioSummary } from './ScenarioSummary';
@@ -33,7 +34,8 @@ interface Stored {
   passiveIds: Id[];
 }
 const INITIAL: Stored = { kind: 'class', classId: '', buildId: '', weaponId: '', abilityIds: [], passiveIds: [] };
-type TabId = 'abilities' | 'compare' | 'passives' | 'survivability' | 'dimensions' | 'warnings';
+type TabId = 'abilities' | 'compare' | 'passives' | 'derived' | 'survivability' | 'dimensions' | 'warnings';
+const TAB_IDS: TabId[] = ['abilities', 'compare', 'passives', 'derived', 'survivability', 'dimensions', 'warnings'];
 
 const KIND_OPTIONS: { value: Kind; label: string }[] = [
   { value: 'class', label: 'Class (potential)' },
@@ -65,10 +67,12 @@ export default function BalanceWorkspace() {
     const c = params.get('class');
     const b = params.get('build');
     const w = params.get('weapon');
+    const t = params.get('tab');
+    if (t && (TAB_IDS as string[]).includes(t)) setTab(t as TabId);
     if (c) setStored((s) => ({ ...s, kind: 'class', classId: c }));
     else if (b) setStored((s) => ({ ...s, kind: 'build', buildId: b }));
     else if (w) setStored((s) => ({ ...s, kind: 'weapon', weaponId: w }));
-    if (c || b || w) setParams({}, { replace: true });
+    if (c || b || w || t) setParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
@@ -226,6 +230,7 @@ export default function BalanceWorkspace() {
                 { id: 'abilities', label: 'Abilities' },
                 { id: 'compare', label: `Side-by-side${compareEntries.length ? ` (${compareEntries.length})` : ''}` },
                 { id: 'passives', label: 'Passives' },
+                { id: 'derived', label: 'Derived attributes' },
                 { id: 'survivability', label: 'Survivability & weapons' },
                 { id: 'dimensions', label: 'Dimensions' },
                 { id: 'warnings', label: `Warnings (${parts.open.length})` },
@@ -235,13 +240,15 @@ export default function BalanceWorkspace() {
               {!report || !loadout ? (
                 emptyHint
               ) : tab === 'abilities' ? (
-                <AbilitiesTab abilities={report.abilities} openKeys={openKeys} selected={selected} setSelected={setSelected} onCompare={() => setTab('compare')} />
+                <AbilitiesTab abilities={report.abilities} followUps={report.followUps} names={names} openKeys={openKeys} selected={selected} setSelected={setSelected} onCompare={() => setTab('compare')} />
               ) : tab === 'compare' ? (
                 <CompareTab abilities={compareEntries} scenario={scenario} openKeys={openKeys} />
               ) : tab === 'passives' ? (
                 <PassivesTab passives={report.passives} names={names} openKeys={openKeys} />
+              ) : tab === 'derived' ? (
+                <DerivedTab report={report} loadoutLabel={loadout.label} activeWeaponName={loadout.activeWeapon?.name ?? null} subjectKind={loadout.subject.kind} />
               ) : tab === 'survivability' ? (
-                <SurvivabilityTab report={report} classStats={loadout.classStats} className={loadout.cls?.name ?? null} />
+                <SurvivabilityTab report={report} onOpenDerived={() => setTab('derived')} classStats={loadout.classStats} className={loadout.cls?.name ?? null} />
               ) : tab === 'dimensions' ? (
                 <DimensionsTab profiles={profiles} />
               ) : (

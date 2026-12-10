@@ -20,12 +20,16 @@ const STATS: [keyof ClassStatOverrides, string, string][] = [
   ['resourceRegen', 'Resource regeneration', '/s'],
 ];
 
-export function SurvivabilityTab({ report, classStats, className }: { report: LabReport; classStats: ClassStatOverrides; className: string | null }) {
+export function SurvivabilityTab({ report, classStats, className, onOpenDerived }: { report: LabReport; classStats: ClassStatOverrides; className: string | null; onOpenDerived: () => void }) {
   const stats = resolvedStats(report.ctx.rules, classStats);
   return (
     <div className="col" style={{ gap: 10 }}>
       <Note>
         Survivability is an analytical estimate from the global combat rules{className ? ` and the stat overrides of ${className}` : ''} under scenario "{report.ctx.scenario.name}". It is not a simulation of any fight.
+      </Note>
+      <Note>
+        These values use the class stats and global rules only. Armor, resistance, crit and avoidance values after passives, with sources and conditional effects, are in{' '}
+        <button className="small" onClick={onOpenDerived}>Derived attributes</button>.
       </Note>
       <div className="row" style={{ alignItems: 'flex-start', gap: 14 }}>
         <div style={{ flex: '1 1 380px', minWidth: 300 }}>
