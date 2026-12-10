@@ -3,7 +3,7 @@
  * structure every exporter renders. Pure: no database access. The same content always yields
  * the same output, so a live export and an export of an identical snapshot match exactly.
  */
-import type { Ability, ClassDesign, DesignStatus, Id, Passive, Quantity, Snapshot, SnapshotContent, WeaponSet } from '../types';
+import type { Ability, ClassDesign, DesignStatus, EntityIconRef, Id, Passive, Quantity, Snapshot, SnapshotContent, WeaponSet } from '../types';
 import { APP_SCHEMA_VERSION } from '../types';
 import { collectSnapshotContent, contentHash, type WorkspaceData } from '../snapshot';
 import { classLoadout, type Loadout } from '../loadout';
@@ -172,7 +172,7 @@ export interface DesignModel {
   passives: Map<Id, ItemInfo<Passive>>;
   weapons: Map<Id, ItemInfo<WeaponSet>>;
   baseSlots: BaseSlot[];
-  paths: { id: Id; name: string; description: string; nodes: MasteryNodeView[] }[];
+  paths: { id: Id; name: string; description: string; icon?: EntityIconRef; nodes: MasteryNodeView[] }[];
   compatibleWeapons: ItemInfo<WeaponSet>[];
   warnings: DesignWarning[];
   /** Plain-language open questions (unresolved items). */
@@ -208,6 +208,7 @@ export function buildModel(input: ExportInput): DesignModel {
     id: p.id,
     name: p.name,
     description: p.description,
+    icon: p.icon,
     nodes: p.nodes.map<MasteryNodeView>((n) => ({
       rank: n.rank,
       slotType: n.slotType,

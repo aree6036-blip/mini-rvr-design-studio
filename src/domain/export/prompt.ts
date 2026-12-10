@@ -5,6 +5,8 @@ import { effectDef } from '../effects';
 import { fmtQ, isSet } from '../quantity';
 import type { DesignModel, ItemApproval, ItemInfo } from './model';
 import { APPROVAL_LABEL, UNSPECIFIED, cell } from './markdown';
+import { exportIconRows, iconPackagePath } from './icons';
+import { ICON_SOURCE_LABEL } from '../entityIcons';
 
 /** The ten instructions required by spec 19.5, in order. Tests assert each of these verbatim. */
 export const PROMPT_INSTRUCTIONS = [
@@ -84,7 +86,7 @@ export function implementationPrompt(m: DesignModel): string {
     L.push('');
   }
   L.push('## Package files', '');
-  L.push('- `CLASS_DESIGN.md`: full human and agent readable design.', '- `class.json`, `abilities.json`, `passives.json`, `masteries.json`, `weapons.json`, `combat_rules.json`: machine-readable definitions (schema-validated envelopes; every quantity has value, unit and status).', '- `balance_report.csv`: analytical estimates (not simulation); unit and kind (theoretical or expected) per row.', '- `ASSET_REQUIREMENTS.md`, `ACCEPTANCE_TESTS.md`, `CHANGELOG.md`, `manifest.json` (file hashes and exact dependency revisions).', '');
+  L.push('- `CLASS_DESIGN.md`: full human and agent readable design.', '- `class.json`, `abilities.json`, `passives.json`, `masteries.json`, `weapons.json`, `combat_rules.json`: machine-readable definitions (schema-validated envelopes; every quantity has value, unit and status).', '- `balance_report.csv`: analytical estimates (not simulation); unit and kind (theoretical or expected) per row.', '- `ASSET_REQUIREMENTS.md`, `ACCEPTANCE_TESTS.md`, `CHANGELOG.md`, `manifest.json` (file hashes and exact dependency revisions).', '- `icons/`: the class and mastery icon SVG files referenced by `ASSET_REQUIREMENTS.md` (visual only; they do not affect combat).', '');
   L.push('## Required final report', '');
   L.push('1. What you implemented (ids).', '2. Deviations from the package and why.', '3. Mechanics that are missing or unsupported in the game.', '4. Tests run and their results.', '5. Features that were not tested.', '6. Open questions for the owner.', '');
   return L.join('\n');
@@ -104,6 +106,11 @@ export function assetRequirementsMd(m: DesignModel): string {
   for (const p of m.passives.values()) L.push(`| ${cell(p.entity.name)} | \`${p.entity.id}\` | ${p.entity.icon.glyph} |`);
   L.push('', '## Weapons', '', 'Weapon sets have no model or animation fields in the design. Requirements: unspecified.', '');
   for (const w of m.weapons.values()) L.push(`- ${w.entity.name} (\`${w.entity.id}\`): ${w.entity.weaponCategory || UNSPECIFIED}, ${w.entity.hands}`);
+  L.push('', '## Class and mastery icons', '', 'Visual identity of the class and its three mastery paths. Source assets are bundled with this package under `icons/` (24x24 outline SVG, `currentColor` stroke 1.65, round caps; the rounded tile is drawn by the UI, not baked into the glyph). "provisional" icons are concepts, not final art.', '');
+  L.push('| Entity | Scope | Icon id | Selection | Status | Source asset | Package file |', '|---|---|---|---|---|---|---|');
+  for (const r of exportIconRows(m.cls)) {
+    L.push(`| ${cell(r.owner)} | ${r.scope} | ${r.iconId ? `\`${r.iconId}\`` : '-'} | ${ICON_SOURCE_LABEL[r.source]} | ${r.def?.designStatus ?? 'unknown'} | ${r.def ? `\`${r.def.assetPath}\`` : '-'} | ${r.def ? `\`${iconPackagePath(r.def)}\`` : '-'} |`);
+  }
   L.push('', 'Icon glyphs are design-tool placeholders (lucide icon names), not final art.', '');
   return L.join('\n');
 }

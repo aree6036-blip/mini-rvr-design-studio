@@ -112,7 +112,7 @@ export default function ExportTab() {
       switch (format) {
         case 'package': {
           const p = await buildPackage(input);
-          out = await saveExport(p.fileName, p.zip, { ...common, kind: 'class package', summary: `Class implementation package, 14 files, ${p.zip.length} bytes` });
+          out = await saveExport(p.fileName, p.zip, { ...common, kind: 'class package', summary: `Class implementation package, ${Object.keys(p.files).length} files, ${p.zip.length} bytes` });
           break;
         }
         case 'json':

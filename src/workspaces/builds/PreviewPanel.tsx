@@ -11,6 +11,7 @@ import { EQUIPPED_MASTERY_ACTIVES, MASTERY_MAX_RANK, MASTERY_POINTS, SELECTED_BA
 import { buildIssues, canIncrease, computeUnlocks, hotbar, isPassiveEnabled, reconcileBuild, totalPoints } from '@/domain/mastery';
 import { Badge, Checkbox, Select } from '@/ui/components';
 import { AbilityIcon, EntityIcon } from '@/ui/icons';
+import { ClassIcon, MasteryIcon } from '@/ui/EntityIconTile';
 import { MasteryColumns } from '../classes/MasteryColumns';
 import { MechanicsPreview } from './MechanicsPreview';
 import { Section } from '../designer/parts';
@@ -61,6 +62,7 @@ export function PlayerPreviewPanel({ build, cls, abilities, passives, weapons, o
   const nameOf = (id: string | null) => (id ? (abilities.get(id)?.name ?? 'Missing ability') : '');
   return (
     <div className="col" aria-label="Player preview">
+      <div className="row nowrap" data-testid="preview-class-head"><ClassIcon cls={cls} size={24} /> <strong className="ellipsis">{cls.name}</strong></div>
       {extra}
       <Section title={`Class abilities (${build.selectedBaseAbilityIds.length} of ${SELECTED_BASE_ABILITIES} selected)`}>
         <div className="grid2" style={{ gap: 4 }} role="group" aria-label="Select class abilities">
@@ -99,6 +101,7 @@ export function PlayerPreviewPanel({ build, cls, abilities, passives, weapons, o
           points={build.masteryPoints}
           header={(pi) => (
             <div className="row nowrap" style={{ marginBottom: 4 }}>
+              <MasteryIcon cls={cls} pathIndex={pi} size={20} />
               <strong className="ellipsis grow" title={cls.masteryPaths[pi]!.name}>{cls.masteryPaths[pi]!.name}</strong>
               <button className="small icon" aria-label={`Remove point from path ${pi + 1}`} disabled={disabled || (build.masteryPoints[pi] ?? 0) <= 0} onClick={() => addPoint(pi, -1)}>
                 <Minus size={12} />

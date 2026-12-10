@@ -8,8 +8,9 @@ import { analyzeLoadout, type LabReport } from '@/domain/lab';
 import { dimensionProfiles, type DimensionProfile } from '@/domain/dimensions';
 import { partitionWarnings } from '@/domain/validation';
 import type { Metric } from '@/domain/balance';
-import type { Id } from '@/domain/types';
+import type { ClassDesign, Id } from '@/domain/types';
 import { fmtNum } from '@/domain/quantity';
+import { ClassIcon, MasteryIcon } from '@/ui/EntityIconTile';
 import { useAbilities, useAcks, useBuilds, useClasses, usePassives, useRules, useScenarios, useSnapshots, useTargets, useWeapons } from '@/state/data';
 import { useViewState } from '@/state/prefs';
 import { Badge, Checkbox, Empty, Select } from '@/ui/components';
@@ -91,6 +92,13 @@ export default function ComparePanel() {
     setColumns([...columns, { id: newColumnId(), kind: last?.kind ?? 'class', entityId: entityOptions(last?.kind ?? 'class')[0]?.value ?? '' }]);
   };
 
+  /** Class behind a column (live class, the build's class, or the snapshot's frozen class) for the header icons. */
+  const classOfColumn = (c: CompareColumn): ClassDesign | undefined =>
+    c.kind === 'class' ? classes.find((x) => x.id === c.entityId)
+    : c.kind === 'build' ? classes.find((x) => x.id === builds.find((b) => b.id === c.entityId)?.classId)
+    : c.kind === 'snapshot' ? snapshots.find((x) => x.id === c.entityId)?.content?.class
+    : undefined;
+
   if (!liveClasses.length && !liveWeapons.length) return <Empty title="Nothing to compare yet">Create a class in the <Link to="/classes">Class Builder</Link> first.</Empty>;
 
   const dims = results.find((r) => r.profiles.length)?.profiles.map((p) => p.dimension) ?? [];
@@ -134,9 +142,18 @@ export default function ComparePanel() {
                 const c = r.col;
                 const opts = entityOptions(c.kind);
                 const build = c.kind === 'build' ? builds.find((b) => b.id === c.entityId) : undefined;
+                const hc = classOfColumn(c);
                 return (
                   <th key={c.id} scope="col" aria-label={`Column ${i + 1}`}>
                     <div className="cmp-head">
+                      {hc && (
+                        <div className="row nowrap" style={{ gap: 4 }} data-testid={`cmp-icons-${i}`}>
+                          <ClassIcon cls={hc} size={24} />
+                          {hc.masteryPaths.map((p, pi) => (
+                            <MasteryIcon key={p.id} cls={hc} pathIndex={pi} size={20} />
+                          ))}
+                        </div>
+                      )}
                       <div className="row nowrap">
                         <Select ariaLabel={`Column ${i + 1} kind`} value={c.kind} onChange={(k) => changeKind(c, k)} options={(Object.keys(KIND_LABELS) as ColumnKind[]).map((k) => ({ value: k, label: KIND_LABELS[k] }))} />
                         <button className="small" aria-label={`Duplicate column ${i + 1}`} title="Duplicate column (copies temporary overrides)" disabled={columns.length >= MAX_COLUMNS} onClick={() => duplicate(c)}>

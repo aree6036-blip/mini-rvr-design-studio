@@ -6,6 +6,7 @@ import { describeEffect, describeRule, generateAbilityDescription, generatePassi
 import { fmtQ } from '../quantity';
 import type { DesignModel, ItemApproval, ItemInfo } from './model';
 import { approvalCounts } from './model';
+import { exportIconRows, iconPhrase } from './icons';
 
 
 export const APPROVAL_LABEL: Record<ItemApproval, string> = { approved: 'APPROVED', provisional: 'PROVISIONAL', unresolved: 'UNRESOLVED' };
@@ -121,6 +122,8 @@ export function classDesignMarkdown(m: DesignModel): string {
   L.push(`- Name: ${cls.name} [${APPROVAL_LABEL[m.classApproval]}]`);
   L.push(`- Archetype (intended role): ${cls.archetype}${cls.secondaryArchetypes.length ? `; secondary: ${cls.secondaryArchetypes.join(', ')}` : ''}`);
   L.push(`- Resource: ${txt(cls.resourceType)}`);
+  const iconRows = exportIconRows(cls);
+  L.push(`- Class icon: ${iconPhrase(iconRows[0]!)}. Icons are visual only; "suggested default" means no icon was assigned and the archetype suggestion applies.`);
   L.push(`- Description: ${txt(cls.description)}`);
   L.push(`- Identity notes: ${txt(cls.identityNotes)}`);
   L.push(`- Design notes: ${txt(cls.designNotes)}`);
@@ -140,7 +143,7 @@ export function classDesignMarkdown(m: DesignModel): string {
   L.push('## 4. Mastery paths', '');
   L.push('Structure: three paths; each path has two active abilities (ranks 4 and 10) and three passives (ranks 2, 6, 8). Nodes unlock automatically at their rank. Total 6 mastery actives and 9 mastery passives.', '');
   m.paths.forEach((p, pi) => {
-    L.push(`### Path ${pi + 1}: ${p.name} (\`${p.id}\`)`, '', `Description: ${txt(p.description)}`, '');
+    L.push(`### Path ${pi + 1}: ${p.name} (\`${p.id}\`)`, '', `Icon: ${iconPhrase(iconRows[pi + 1]!)}`, '', `Description: ${txt(p.description)}`, '');
     L.push('| Rank | Type | Name | Id | Marker |', '|---|---|---|---|---|');
     for (const n of p.nodes) {
       const it = n.ability ?? n.passive;

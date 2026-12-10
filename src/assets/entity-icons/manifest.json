@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "style": {
+    "viewBox": "0 0 24 24",
+    "strokeWidth": 1.65,
+    "stroke": "currentColor",
+    "referenceGreen": "#3FAE6A",
+    "referenceOuterBackground": "#2A2D33",
+    "referenceInnerBackground": "#263732",
+    "referenceBorder": "#454953"
+  },
+  "icons": [
+    {
+      "id": "soldier",
+      "name": "Soldier",
+      "className": "Soldier",
+      "kind": "class",
+      "theme": "Tank",
+      "concept": "Shield and sword",
+      "path": "icons/classes/soldier.svg",
+      "designStatus": "established"
+    },
+    {
+      "id": "warrior",
+      "name": "Warrior",
+      "className": "Warrior",
+      "kind": "class",
+      "theme": "Melee DPS",
+      "concept": "Crossed axe and sword",
+      "path": "icons/classes/warrior.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "ranger",
+      "name": "Ranger",
+      "className": "Ranger",
+      "kind": "class",
+      "theme": "Ranged DPS",
+      "concept": "Bow and arrow",
+      "path": "icons/classes/ranger.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "mage",
+      "name": "Mage",
+      "className": "Mage",
+      "kind": "class",
+      "theme": "Mage DPS",
+      "concept": "Arcane star",
+      "path": "icons/classes/mage.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "cleric",
+      "name": "Cleric",
+      "className": "Cleric",
+      "kind": "class",
+      "theme": "Healer",
+      "concept": "Healing cross with halo",
+      "path": "icons/classes/cleric.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "bard",
+      "name": "Bard",
+      "className": "Bard",
+      "kind": "class",
+      "theme": "Utility",
+      "concept": "Lyre",
+      "path": "icons/classes/bard.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "soldier.guardian",
+      "name": "Guardian",
+      "className": "Soldier",
+      "kind": "mastery",
+      "theme": "Protection",
+      "concept": "Shield",
+      "path": "icons/masteries/soldier/guardian.svg",
+      "designStatus": "established"
+    },
+    {
+      "id": "soldier.vanguard",
+      "name": "Vanguard",
+      "className": "Soldier",
+      "kind": "mastery",
+      "theme": "Disruption",
+      "concept": "Crossed swords",
+      "path": "icons/masteries/soldier/vanguard.svg",
+      "designStatus": "established"
+    },
+    {
+      "id": "soldier.commander",
+      "name": "Commander",
+      "className": "Soldier",
+      "kind": "mastery",
+      "theme": "Leadership",
+      "concept": "Battle flag",
+      "path": "icons/masteries/soldier/commander.svg",
+      "designStatus": "established"
+    },
+    {
+      "id": "warrior.slayer",
+      "name": "Slayer",
+      "className": "Warrior",
+      "kind": "mastery",
+      "theme": "Offense",
+      "concept": "Horned helmet",
+      "path": "icons/masteries/warrior/slayer.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "warrior.berserker",
+      "name": "Berserker",
+      "className": "Warrior",
+      "kind": "mastery",
+      "theme": "Fury",
+      "concept": "Flame",
+      "path": "icons/masteries/warrior/berserker.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "warrior.bulwark",
+      "name": "Bulwark",
+      "className": "Warrior",
+      "kind": "mastery",
+      "theme": "Durability",
+      "concept": "Fortified wall",
+      "path": "icons/masteries/warrior/bulwark.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "ranger.sharpshooter",
+      "name": "Sharpshooter",
+      "className": "Ranger",
+      "kind": "mastery",
+      "theme": "Precision",
+      "concept": "Crosshair",
+      "path": "icons/masteries/ranger/sharpshooter.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "ranger.pathfinder",
+      "name": "Pathfinder",
+      "className": "Ranger",
+      "kind": "mastery",
+      "theme": "Survival",
+      "concept": "Paw print",
+      "path": "icons/masteries/ranger/pathfinder.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "ranger.warden",
+      "name": "Warden",
+      "className": "Ranger",
+      "kind": "mastery",
+      "theme": "Control",
+      "concept": "Trees",
+      "path": "icons/masteries/ranger/warden.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "mage.elementalist",
+      "name": "Elementalist",
+      "className": "Mage",
+      "kind": "mastery",
+      "theme": "Elements",
+      "concept": "Elemental spark",
+      "path": "icons/masteries/mage/elementalist.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "mage.arcanist",
+      "name": "Arcanist",
+      "className": "Mage",
+      "kind": "mastery",
+      "theme": "Control",
+      "concept": "Arcane eye",
+      "path": "icons/masteries/mage/arcanist.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "mage.sorcerer",
+      "name": "Sorcerer",
+      "className": "Mage",
+      "kind": "mastery",
+      "theme": "Power",
+      "concept": "Spellbook",
+      "path": "icons/masteries/mage/sorcerer.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "cleric.radiance",
+      "name": "Radiance",
+      "className": "Cleric",
+      "kind": "mastery",
+      "theme": "Restoration",
+      "concept": "Sun",
+      "path": "icons/masteries/cleric/radiance.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "cleric.aegis",
+      "name": "Aegis",
+      "className": "Cleric",
+      "kind": "mastery",
+      "theme": "Protection",
+      "concept": "Shield cross",
+      "path": "icons/masteries/cleric/aegis.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "cleric.zealot",
+      "name": "Zealot",
+      "className": "Cleric",
+      "kind": "mastery",
+      "theme": "Empowerment",
+      "concept": "Praying hands",
+      "path": "icons/masteries/cleric/zealot.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "bard.minstrel",
+      "name": "Minstrel",
+      "className": "Bard",
+      "kind": "mastery",
+      "theme": "Support",
+      "concept": "Group of allies",
+      "path": "icons/masteries/bard/minstrel.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "bard.skald",
+      "name": "Skald",
+      "className": "Bard",
+      "kind": "mastery",
+      "theme": "Inspiration",
+      "concept": "Wind of song",
+      "path": "icons/masteries/bard/skald.svg",
+      "designStatus": "provisional"
+    },
+    {
+      "id": "bard.trickster",
+      "name": "Trickster",
+      "className": "Bard",
+      "kind": "mastery",
+      "theme": "Deception",
+      "concept": "Theater mask",
+      "path": "icons/masteries/bard/trickster.svg",
+      "designStatus": "provisional"
+    }
+  ]
+}

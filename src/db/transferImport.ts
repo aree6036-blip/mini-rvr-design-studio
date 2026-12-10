@@ -37,6 +37,10 @@ export class TransferImportError extends Error {
 
 const EXECUTABLE_EXT = /\.(exe|dll|bat|cmd|com|scr|msi|ps1|psm1|vbs|vbe|js|mjs|cjs|jar|sh|bash|zsh|app|apk|bin|so|dylib|lnk|reg|hta|wsf|py|pl|rb|php|zip|7z|rar|gz|tar)$/i;
 const ALLOWED_EXT = /\.(json|md|csv|txt)$/i;
+/** Bundled class/mastery icon assets of a package (ICON-05): only checksum-verified, never rendered or stored on import. */
+const PACKAGE_ICON = /(^|\/)icons\/(classes|masteries(\/[a-z]+)?)\/[a-z]+\.svg$/;
+const UNSAFE_SVG = /<\s*(script|foreignObject|iframe|image|use|style|animate|set)\b|\bon[a-z]+\s*=|javascript:|<!(ENTITY|DOCTYPE)|<\?xml-stylesheet/i;
+const allowedEntry = (name: string): boolean => ALLOWED_EXT.test(name) || PACKAGE_ICON.test(name);
 
 function looksExecutable(b: Uint8Array): boolean {
   if (b.length < 4) return false;
@@ -123,8 +127,8 @@ function looksLikeResearch(bytes: Uint8Array): boolean {
 }
 
 function readZipFiles(bytes: Uint8Array, entries: { name: string }[], limits: ImportLimits): Record<string, string> {
-  const wanted = new Set(entries.filter((e) => !e.name.endsWith('/') && ALLOWED_EXT.test(e.name)).map((e) => e.name));
-  const ignored = entries.filter((e) => !e.name.endsWith('/') && !ALLOWED_EXT.test(e.name));
+  const wanted = new Set(entries.filter((e) => !e.name.endsWith('/') && allowedEntry(e.name)).map((e) => e.name));
+  const ignored = entries.filter((e) => !e.name.endsWith('/') && !allowedEntry(e.name));
   if (ignored.length) throw new TransferImportError(`The archive contains unexpected file types ("${ignored[0]!.name}"). Only JSON, Markdown, CSV and text files are accepted.`);
   const raw = unzipSync(bytes, { filter: (f) => wanted.has(f.name) });
   const out: Record<string, string> = {};
@@ -133,7 +137,9 @@ function readZipFiles(bytes: Uint8Array, entries: { name: string }[], limits: Im
     total += data.length;
     if (data.length > limits.maxEntryBytes || total > limits.maxTotalBytes) throw new TransferImportError('The archive expands beyond the size limit.');
     if (looksExecutable(data)) throw new TransferImportError(`"${name}" contains executable content. Import rejected.`);
-    out[name] = decode(data);
+    const text = decode(data);
+    if (PACKAGE_ICON.test(name) && UNSAFE_SVG.test(text)) throw new TransferImportError(`"${name}" contains active SVG content. Import rejected.`);
+    out[name] = text;
   }
   return out;
 }

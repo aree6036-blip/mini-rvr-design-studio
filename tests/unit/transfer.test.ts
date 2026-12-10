@@ -93,7 +93,7 @@ describe('JSON export', () => {
 });
 
 describe('implementation package', () => {
-  it('contains exactly the 14 files with correct manifest hashes and is deterministic', async () => {
+  it('contains the 14 fixed files plus the class/mastery icon SVGs with correct manifest hashes and is deterministic', async () => {
     const db = await freshDb();
     const { cls } = await seed(db);
     const snap = await snapshotOf(db, cls.id, 'v1', 'First cut');
@@ -101,9 +101,12 @@ describe('implementation package', () => {
     const pkg = await buildPackage(input);
     expect(pkg.folder).toBe('Test_Tank-v1.0');
     const files = unzipSync(pkg.zip);
-    expect(Object.keys(files).sort()).toEqual([...PACKAGE_FILES].map((f) => `${pkg.folder}/${f}`).sort());
+    const iconPaths = Object.keys(pkg.files).filter((f) => f.startsWith('icons/')).sort();
+    expect(iconPaths).toContain('icons/classes/soldier.svg'); // Tank archetype: suggested default
+    expect(iconPaths.length).toBeGreaterThanOrEqual(2);
+    expect(Object.keys(files).sort()).toEqual([...PACKAGE_FILES, ...iconPaths].map((f) => `${pkg.folder}/${f}`).sort());
     const manifest = JSON.parse(new TextDecoder().decode(files[`${pkg.folder}/manifest.json`]));
-    expect(manifest.files).toHaveLength(13);
+    expect(manifest.files).toHaveLength(13 + iconPaths.length);
     for (const f of manifest.files) {
       const bytes = files[`${pkg.folder}/${f.path}`]!;
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
