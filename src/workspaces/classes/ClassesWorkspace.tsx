@@ -10,7 +10,7 @@ import { Archive, Camera, FlaskConical, Copy, GitBranch, Lock, Plus, Trash2, Und
 import { newId } from '@/domain/ids';
 import type { Ability, Archetype, ClassDesign, ClassStatOverrides, DesignStatus, Passive, PlayerBuild } from '@/domain/types';
 import { ARCHETYPES, DESIGN_STATUSES, DESIGN_STATUS_LABELS } from '@/domain/types';
-import { assignToSlot, classFromTemplate, clearPath, clearSlot, duplicatePathInto, moveSlot, parseSlotKey, slotAccepts, slotKey, slotLabel, slotRefId, swapPaths, updatePath, CLASS_TEMPLATES, type SlotRef } from '@/domain/classEdit';
+import { assignToSlot, classFromTemplate, clearPath, clearSlot, duplicatePathInto, moveSlot, setClassIcon, setPathIcon, parseSlotKey, slotAccepts, slotKey, slotLabel, slotRefId, swapPaths, updatePath, CLASS_TEMPLATES, type SlotRef } from '@/domain/classEdit';
 import { newAbility, newBuild, newPassive } from '@/domain/factories';
 import { validateClass } from '@/domain/validation';
 import { resolvedStats } from '@/domain/balance';
@@ -25,6 +25,9 @@ import { useViewState } from '@/state/prefs';
 import { useShortcut } from '@/state/shortcuts';
 import { Badge, Checkbox, ChipSelect, Empty, Field, NumberInput, Select, StatusBadge, Tabs, TextArea, TextInput, confirmAction, useContextMenu } from '@/ui/components';
 import { SplitLayout, SplitPane } from '@/ui/split';
+import { ClassIcon } from '@/ui/EntityIconTile';
+import { IconPickerButton } from '@/ui/IconPicker';
+import { resolveClassIcon, resolveMasteryIcon, suggestedClassIcon, suggestedMasteryIcon } from '@/domain/entityIcons';
 import { attempt, toast } from '@/ui/toast';
 import { usageCounts } from '../designer/DesignerFrame';
 import { Section, ValidationList, pathFor } from '../designer/parts';
@@ -111,7 +114,7 @@ function ClassList() {
               return (
                 <tr key={c.id} data-class-id={c.id}>
                   <td>
-                    <Link to={`/classes/${c.id}`}>{c.name}</Link> {c.sample && <Badge tone="info">sample</Badge>} {c.archived && <Badge tone="warn">archived</Badge>}
+                    <ClassIcon cls={c} size={20} decorative /> <Link to={`/classes/${c.id}`}>{c.name}</Link> {c.sample && <Badge tone="info">sample</Badge>} {c.archived && <Badge tone="warn">archived</Badge>}
                     {c.variantOf && <span className="tiny faint"> · variant</span>}
                   </td>
                   <td>{c.archetype}</td>
@@ -347,6 +350,17 @@ function ClassBuilder({ cls, mastery }: { cls: ClassDesign; mastery: boolean }) 
       header={(pi) => (
         <div className="col" style={{ gap: 3, marginBottom: 4 }}>
           <div className="row nowrap" style={{ gap: 4 }}>
+            <IconPickerButton
+              kind="mastery"
+              entityName={c.masteryPaths[pi]!.name}
+              current={resolveMasteryIcon(c, pi)}
+              suggestedKey={suggestedMasteryIcon(c, pi)}
+              locked={dis}
+              size={compact ? 24 : 32}
+              label={`Path ${pi + 1} icon: ${c.masteryPaths[pi]!.name}`}
+              onSelect={(id) => ed.update((x) => setPathIcon(x, pi, id), { label: 'Change mastery path icon', coalesce: false })}
+              onReset={() => ed.update((x) => setPathIcon(x, pi, null), { label: 'Reset mastery path icon', coalesce: false })}
+            />
             <TextInput className="grow" ariaLabel={`Path ${pi + 1} name`} disabled={dis} value={c.masteryPaths[pi]!.name} onChange={(v) => ed.update((x) => updatePath(x, pi, { name: v }), { label: 'Rename mastery path' })} />
             <button className="small" aria-label={`Path ${pi + 1} actions`} onClick={pathActions(pi)} title="Path actions">
               ⋯
@@ -366,6 +380,17 @@ function ClassBuilder({ cls, mastery }: { cls: ClassDesign; mastery: boolean }) 
           Classes
         </Link>
         <span className="faint">/</span>
+        <IconPickerButton
+          kind="class"
+          entityName={c.name}
+          current={resolveClassIcon(c)}
+          suggestedKey={suggestedClassIcon(c)}
+          locked={dis}
+          size={32}
+          label={`Class icon: ${c.name}`}
+          onSelect={(id) => ed.update((x) => setClassIcon(x, id), { label: 'Change class icon', coalesce: false })}
+          onReset={() => ed.update((x) => setClassIcon(x, null), { label: 'Reset class icon', coalesce: false })}
+        />
         <TextInput className="name-input" ariaLabel="Class name" disabled={dis} value={c.name} onChange={(v) => ed.update((x) => ({ ...x, name: v }), { label: 'Rename class' })} />
         <Select<DesignStatus>
           ariaLabel="Class status"

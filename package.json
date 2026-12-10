@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
+    "build:icons": "node scripts/build-entity-icons.mjs",
     "check": "npm run typecheck && npm run test",
     "perf": "playwright test perf.spec.ts --trace off",
     "test:a11y": "playwright test a11y.spec.ts --trace off"

@@ -13,6 +13,11 @@
   --c-modifier: #d0a23c;
   --c-mechanic: #2fb3a8;
   --c-research: #8a8f99;
+  /* Class/mastery entity icons (ICON-01): separate rounded outer+inner tile, not the ability palette. Dark = sampled from the reference UI. */
+  --ei-glyph: #3fae6a;
+  --ei-outer: #2a2d33;
+  --ei-inner: #263732;
+  --ei-border: #454953;
 }
 
 [data-theme='dark'] {
@@ -36,6 +41,10 @@
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
   --row-hover: #2b2e35;
   --sel: #3a3424;
+  --ei-glyph: #3fae6a; /* 4.5:1 on --ei-inner */
+  --ei-outer: #2a2d33;
+  --ei-inner: #263732;
+  --ei-border: #454953;
   color-scheme: dark;
 }
 
@@ -60,6 +69,10 @@
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
   --row-hover: #f0ede6;
   --sel: #f3e7c9;
+  --ei-glyph: #176a39; /* >= 5:1 on --ei-inner */
+  --ei-outer: #eef2ee;
+  --ei-inner: #d9eddf;
+  --ei-border: #7d8c82; /* >= 3:1 against the white panel */
   color-scheme: light;
 }
 
@@ -171,6 +184,18 @@ label.field > span.lbl, .lbl { font-size: 0.86em; color: var(--text-2); }
 .aicon.passive { border-radius: 50%; }
 .aicon.modifier { border-radius: 2px; transform: rotate(45deg); }
 .aicon.modifier > svg { transform: rotate(-45deg); }
+/* Class / mastery entity icon tile (separate from the ability square/circle/diamond shapes) */
+.eicon { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; padding: var(--ei-pad, 2px); border: 1px solid var(--ei-border); border-radius: 22%; background: var(--ei-outer); color: var(--ei-glyph); vertical-align: middle; }
+.eicon-in { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 18%; background: var(--ei-inner); }
+.eicon svg { display: block; flex: none; overflow: visible; }
+.eicon.suggested { border-style: dashed; }
+.eicon.fallback { opacity: 0.85; }
+.eicon-pick { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; width: 84px; padding: 6px 4px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel); color: var(--text); font-size: 0.85em; cursor: pointer; position: relative; }
+.eicon-pick:hover { background: var(--row-hover); }
+.eicon-pick[aria-checked='true'] { border-color: var(--accent); border-width: 2px; padding: 5px 3px; background: var(--sel); }
+.eicon-pick[aria-checked='true']::after { content: '\2713'; position: absolute; top: 1px; right: 4px; font-weight: 700; color: var(--accent); }
+.eicon-pick .eicon-prov { font-size: 0.8em; color: var(--text-3); font-style: italic; }
+.eicon-picker-grid { display: flex; flex-wrap: wrap; gap: 6px; }
 .k-weapon { color: var(--c-weapon); }
 .k-class { color: var(--c-class); }
 .k-mastery { color: var(--c-mastery); }

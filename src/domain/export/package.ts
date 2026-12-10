@@ -1,4 +1,4 @@
-/** Class implementation package (spec 19.4): a deterministic ZIP with exactly 14 files. */
+/** Class implementation package (spec 19.4): a deterministic ZIP with the 14 fixed files plus the class/mastery icon SVGs under icons/. */
 import { zipSync, strToU8 } from 'fflate';
 import { z } from 'zod';
 import { APP_SCHEMA_VERSION } from '../types';
@@ -6,6 +6,7 @@ import { sha256Hex } from '../snapshot';
 import { balanceReportCsv } from './csv';
 import { buildEnvelope, envelopeJson } from './envelope';
 import { classDesignMarkdown } from './markdown';
+import { iconPackageFiles } from './icons';
 import { buildModel, safeName, type DesignModel, type ExportInput } from './model';
 import { acceptanceTestsMd, assetRequirementsMd, changelogMd, implementationPrompt, readmeMd } from './prompt';
 
@@ -76,6 +77,7 @@ export function masteriesEnvelope(m: DesignModel) {
         id: p.id,
         name: p.name,
         description: p.description,
+        ...(p.icon ? { icon: p.icon } : {}),
         nodes: p.nodes.map((n) => ({ rank: n.rank, slotType: n.slotType, refId: n.id, refName: n.id ? m.nameOf(n.id) : null, approval: (n.ability ?? n.passive)?.approval ?? null })),
       })),
     },
@@ -119,9 +121,12 @@ export async function buildPackage(input: ExportInput): Promise<BuiltPackage> {
     'ACCEPTANCE_TESTS.md': acceptanceTestsMd(m),
     'CHANGELOG.md': changelogMd(m),
   };
-  files['README.md'] = readmeMd(m, folder, PACKAGE_FILES.filter((f) => f !== 'manifest.json'));
+  const iconFiles = iconPackageFiles(c.class);
+  Object.assign(files, iconFiles);
+  const names: string[] = [...PACKAGE_FILES, ...Object.keys(iconFiles)];
+  files['README.md'] = readmeMd(m, folder, names.filter((f) => f !== 'manifest.json'));
   const entries: PackageManifest['files'] = [];
-  for (const name of PACKAGE_FILES) {
+  for (const name of names) {
     if (name === 'manifest.json') continue;
     const text = files[name]!;
     entries.push({ path: name, sha256: await sha256Hex(text), size: strToU8(text).length });
@@ -152,7 +157,7 @@ export async function buildPackage(input: ExportInput): Promise<BuiltPackage> {
   files['manifest.json'] = JSON.stringify(manifest, null, 2) + '\n';
   const mtime = new Date(Math.max(Date.parse(input.exportedAt) || 0, Date.UTC(1980, 0, 1)));
   const tree: Record<string, [Uint8Array, { mtime: Date; level: 6 }]> = {};
-  for (const name of PACKAGE_FILES) tree[`${folder}/${name}`] = [strToU8(files[name]!), { mtime, level: 6 }];
+  for (const name of names) tree[`${folder}/${name}`] = [strToU8(files[name]!), { mtime, level: 6 }];
   const zip = zipSync(tree);
   return { folder, fileName: `${folder}.zip`, files, manifest, zip };
 }

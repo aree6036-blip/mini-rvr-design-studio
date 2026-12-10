@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen } from 'lucide-react';
 import { useAbilities, useAnnotations, useBuilds, useClasses, usePassives, useResearchInfo, useSnapshots, useWeapons } from '@/state/data';
 import { Empty, Panel, StatusBadge } from '@/ui/components';
+import { ClassIcon } from '@/ui/EntityIconTile';
 import { ResearchImportButton } from '../transfer/ResearchImport';
 import { ageText, useBackupStatus } from '@/services/backup';
 import { hasRoute } from '../registry';
@@ -83,7 +84,7 @@ export default function DashboardWorkspace() {
                         ) : (
                           cs.map((c) => (
                             <span key={c.id} className="row nowrap" style={{ display: 'inline-flex', marginRight: 10 }}>
-                              {hasRoute(`/classes/${c.id}`) ? <Link to={`/classes/${c.id}`}>{c.name}</Link> : c.name} <StatusBadge status={c.status} />
+                              <ClassIcon cls={c} size={16} decorative /> {hasRoute(`/classes/${c.id}`) ? <Link to={`/classes/${c.id}`}>{c.name}</Link> : c.name} <StatusBadge status={c.status} />
                               {c.sample && <span className="badge info">sample</span>}
                             </span>
                           ))

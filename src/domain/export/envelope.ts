@@ -50,7 +50,7 @@ export const DATA_SCHEMAS = {
   class_bundle: snapshotContentSchema,
   masteries: z.object({
     classId: z.string(),
-    paths: z.array(z.object({ id: z.string(), name: z.string(), description: z.string(), nodes: z.array(masteryNodeExport).length(5) })).length(3),
+    paths: z.array(z.object({ id: z.string(), name: z.string(), description: z.string(), icon: z.object({ iconId: z.string() }).optional(), nodes: z.array(masteryNodeExport).length(5) })).length(3),
   }),
   balance_config: z.object({ rules: rulesSchema, scenarios: z.array(scenarioSchema), balanceTargets: z.array(balanceTargetSchema) }),
   balance_update: z.object({

@@ -111,6 +111,24 @@ export function updatePath(cls: ClassDesign, pathIndex: number, patch: Partial<P
   return { ...cls, masteryPaths: cls.masteryPaths.map((p, i) => (i === pathIndex ? { ...p, ...patch } : p)) };
 }
 
+/** Set (iconId) or remove (null) the explicit class icon. Visual metadata only. */
+export function setClassIcon(cls: ClassDesign, iconId: string | null): ClassDesign {
+  const { icon: _old, ...rest } = cls;
+  return iconId ? { ...rest, icon: { iconId } } : rest;
+}
+
+/** Set or remove the explicit icon of one mastery path (independent of the path name). */
+export function setPathIcon(cls: ClassDesign, pathIndex: number, iconId: string | null): ClassDesign {
+  return {
+    ...cls,
+    masteryPaths: cls.masteryPaths.map((p, i) => {
+      if (i !== pathIndex) return p;
+      const { icon: _old, ...rest } = p;
+      return iconId ? { ...rest, icon: { iconId } } : rest;
+    }),
+  };
+}
+
 /** Copy one path's name, description and nodes over another path (keeps the target path id). */
 export function duplicatePathInto(cls: ClassDesign, fromIndex: number, toIndex: number): ClassDesign {
   const src = cls.masteryPaths[fromIndex];
