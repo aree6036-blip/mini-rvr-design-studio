@@ -85,6 +85,13 @@ export function implementationPrompt(m: DesignModel): string {
     for (const u of m.unresolved) L.push(`- ${u}`);
     L.push('');
   }
+  const flags = m.warnings.filter((w) => w.category === 'discrepancy' || w.category === 'legacy' || w.category === 'unsupported');
+  if (flags.length) {
+    L.push('## Structured mechanics review flags (do not resolve yourself)', '');
+    L.push('The structured definitions are authoritative for implementation, but the items below were flagged: the written description and the structure disagree (discrepancy), legacy data is ambiguous (legacy), or a value cannot be quantified (unsupported). Source tooltips and descriptions are NOT approved behaviour. Implement nothing for these items beyond what the structure says, and list them in your report as open questions for the owner.', '');
+    for (const w of flags) L.push(`- [${w.category}] ${m.nameOf(w.entityId)} (\`${w.entityId}\`): ${w.message}`);
+    L.push('');
+  }
   L.push('## Package files', '');
   L.push('- `CLASS_DESIGN.md`: full human and agent readable design.', '- `class.json`, `abilities.json`, `passives.json`, `masteries.json`, `weapons.json`, `combat_rules.json`: machine-readable definitions (schema-validated envelopes; every quantity has value, unit and status).', '- `balance_report.csv`: analytical estimates (not simulation); unit and kind (theoretical or expected) per row.', '- `ASSET_REQUIREMENTS.md`, `ACCEPTANCE_TESTS.md`, `CHANGELOG.md`, `manifest.json` (file hashes and exact dependency revisions).', '- `icons/`: the class and mastery icon SVG files referenced by `ASSET_REQUIREMENTS.md` (visual only; they do not affect combat).', '');
   L.push('## Required final report', '');

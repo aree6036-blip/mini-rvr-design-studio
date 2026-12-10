@@ -43,13 +43,13 @@ function conditionsHaveWeapon(conds: PassiveCondition[] | undefined): boolean {
 }
 
 /** Checks on a single effect (ability effect, rule effect or added effect). */
-export function validateEffectMechanics(e: Effect, emit: Emit, ctx: { reactive: boolean; passive: boolean; weapons?: Map<Id, WeaponSet> }) {
+export function validateEffectMechanics(e: Effect, emit: Emit, ctx: { reactive: boolean; passive: boolean; weapons?: Map<Id, WeaponSet>; ruleWeaponCondition?: boolean }) {
   const d = effectQuantity(e, 'duration');
   // CME-12 lifetimes
   if (e.lifetime === 'fixed' && d && !isSet(d)) emit('lifetime_missing_duration', 'warning', 'incomplete', 'Fixed-duration effect has no duration value.', [e.lifetime, d], e.id);
   if (e.lifetime && e.lifetime !== 'fixed' && d && isSet(d)) emit('lifetime_duration_ignored', 'warning', 'design', `Lifetime "${e.lifetime.replace(/_/g, ' ')}" ignores the duration value (${d.value} s). Clear it or choose a fixed duration.`, [e.lifetime, d], e.id);
   if (e.lifetime === 'unknown') emit('lifetime_unknown', 'info', 'incomplete', 'Effect lifetime is unknown.', e.lifetime, e.id);
-  if (e.lifetime === 'while_weapon_wielded' && !conditionsHaveWeapon(e.conditions)) emit('lifetime_weapon_without_condition', 'info', 'incomplete', 'Lifetime "while the eligible weapon is wielded" needs a weapon condition on the effect or its rule.', e, `${e.id}-wl`);
+  if (e.lifetime === 'while_weapon_wielded' && !ctx.ruleWeaponCondition && !conditionsHaveWeapon(e.conditions)) emit('lifetime_weapon_without_condition', 'info', 'incomplete', 'Lifetime "while the eligible weapon is wielded" needs a weapon condition on the effect or its rule.', e, `${e.id}-wl`);
   if (d && isSet(d) && (d.value >= SENTINEL_DURATION_S || d.value === 0) && (!e.lifetime || e.lifetime === 'fixed') && ctx.passive)
     emit('sentinel_duration', 'warning', 'design', `Duration ${d.value} s looks like a stand-in for "permanent"; use an explicit lifetime instead.`, d, `${e.id}-sentinel`);
   if (ctx.passive && !ctx.reactive && !e.lifetime && d && d.status === 'unknown')
@@ -165,7 +165,7 @@ export function validatePassiveMechanics(p: Passive, abilities: Map<Id, Ability>
     if (rs.stacking === 'none' && rs.refresh === 'extend') emit('stacking_refresh_conflict', 'info', 'design', 'No stacking with "extend duration": repeated triggers lengthen one effect without limit unless an ICD applies.', rs, `${r.id}-ext`);
     if (!reactive && rs.refresh !== 'refresh') emit('refresh_on_always', 'info', 'design', 'Refresh policy has no effect on an always-active rule.', rs.refresh, `${r.id}-alwref`);
     // effects
-    for (const e of r.effects) validateEffectMechanics(e, emit, { reactive, passive: true, weapons });
+    for (const e of r.effects) validateEffectMechanics(e, emit, { reactive, passive: true, weapons, ruleWeaponCondition: conditionsHaveWeapon(r.conditions) });
     // discrepancies: armor, crit, HoT totals, area recipients
     for (const e of r.effects) {
       if (e.type === 'damage_mitigation' && /\barmou?r\b/.test(desc) && !r.effects.some((x) => readAttributeEffect(x)?.attribute === 'armor'))
@@ -198,7 +198,7 @@ export function validatePassiveMechanics(p: Passive, abilities: Map<Id, Ability>
         if (tgt && !tgt.effects.some((e) => e.id === m.effectId)) emit('modifier_missing_effect', 'error', 'invalid', `Modifier references an effect that does not exist on ${tgt.name}.`, m, `${m.id}-eff`);
       }
       if (m.operation === 'multiply' && isSet(m.value) && m.value.value < 0) emit('modifier_negative_factor', 'error', 'invalid', 'Multiplier cannot be negative.', m, `${m.id}-neg`);
-      if (m.addedEffect) validateEffectMechanics(m.addedEffect, emit, { reactive, passive: true, weapons });
+      if (m.addedEffect) validateEffectMechanics(m.addedEffect, emit, { reactive, passive: true, weapons, ruleWeaponCondition: conditionsHaveWeapon(r.conditions) || conditionsHaveWeapon(m.conditions) });
     }
     if (!r.modifiers.length && /(cooldown).*(halved|reduced|reduces|by \d+%)|reduces the cooldown|cooldown is halved/.test(desc) && r.effects.every((e) => e.type !== 'cooldown_modifier' || !e.params))
       emit('discrepancy_missing_ability_modifier', 'warning', 'discrepancy', 'The description changes a specific ability\'s cooldown, but the rule has no ability modifier (a generic effect or custom text changes nothing structurally). Structured equivalent: an ability modifier on that ability (cooldown, relative %).', desc, `${r.id}-amod`);

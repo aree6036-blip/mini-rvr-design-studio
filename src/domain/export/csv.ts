@@ -1,4 +1,5 @@
 /** CSV helpers and spreadsheet exports (abilities, passives, weapons, balance report). */
+import { describeCondition, describeFollowUp, describeRule } from '../descriptions';
 import type { Ability, Passive, Quantity, WeaponSet } from '../types';
 import { analyzeLoadout } from '../lab';
 import { isSet } from '../quantity';
@@ -61,7 +62,7 @@ const qs = (x: Quantity): string => (x.status === 'set' ? '' : x.status);
 const ABILITY_QUANTITIES = ['cooldown', 'castTime', 'channelDuration', 'charges', 'chargeRecovery', 'range', 'minRange', 'areaRadius', 'coneAngle', 'maxTargets', 'resourceCost', 'resourceGeneration'] as const;
 
 export function abilitiesCsv(abilities: Ability[], approval: (id: string) => string = () => '', unknowns: (id: string) => string[] = () => []): string {
-  const header = ['id', 'name', 'status', 'approval', 'revision', 'category', 'activation', 'target_type', 'resource_type', ...ABILITY_QUANTITIES.flatMap((k) => [k, `${k}_unit`, `${k}_state`]), 'effect_count', 'effects', 'weapon_requirements', 'activation_conditions', 'counterplay', 'animation', 'vfx', 'audio', 'unknown_fields'];
+  const header = ['id', 'name', 'status', 'approval', 'revision', 'category', 'activation', 'target_type', 'resource_type', ...ABILITY_QUANTITIES.flatMap((k) => [k, `${k}_unit`, `${k}_state`]), 'effect_count', 'effects', 'weapon_requirements', 'activation_conditions', 'counterplay', 'animation', 'vfx', 'audio', 'unknown_fields', 'follow_up_ability_id', 'follow_up', 'effect_lifetimes'];
   const rows = abilities.map((a) => [
     a.id,
     a.name,
@@ -82,12 +83,15 @@ export function abilitiesCsv(abilities: Ability[], approval: (id: string) => str
     a.vfxRequirements,
     a.sfxRequirements,
     unknowns(a.id).join('; '),
+    a.followUp?.abilityId ?? '',
+    a.followUp ? describeFollowUp(a, (id) => id) : '',
+    a.effects.map((e) => e.lifetime ?? 'legacy').join('; '),
   ]);
   return toCsv(header, rows);
 }
 
 export function passivesCsv(passives: Passive[], approval: (id: string) => string = () => ''): string {
-  const header = ['id', 'name', 'status', 'approval', 'revision', 'category', 'enabled_by_default', 'rule_count', 'triggers', 'effects', 'modifiers', 'probability', 'probability_unit', 'internal_cooldown_s', 'duration_s', 'description'];
+  const header = ['id', 'name', 'status', 'approval', 'revision', 'category', 'enabled_by_default', 'rule_count', 'triggers', 'effects', 'modifiers', 'probability', 'probability_unit', 'internal_cooldown_s', 'duration_s', 'description', 'trigger_alternatives', 'refresh_policies', 'structured_conditions', 'generated_mechanics'];
   const rows: Cell[][] = [];
   for (const p of passives) {
     const r0 = p.rules[0];
@@ -108,6 +112,10 @@ export function passivesCsv(passives: Passive[], approval: (id: string) => strin
       r0 ? qn(r0.restrictions.internalCooldown) : null,
       r0 ? qn(r0.restrictions.duration) : null,
       p.shortDescription,
+      p.rules.map((r) => (r.trigger.alternatives ?? []).map((a) => a.type).join('|')).join('; '),
+      p.rules.map((r) => r.restrictions.refresh).join('; '),
+      p.rules.flatMap((r) => [...r.conditions, ...r.effects.flatMap((e) => e.conditions ?? []), ...r.modifiers.flatMap((m) => m.conditions ?? [])].map((c) => describeCondition(c, (id) => id))).join('; '),
+      p.rules.map((r) => describeRule(r, (id) => id)).join(' | '),
     ]);
   }
   return toCsv(header, rows);

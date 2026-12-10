@@ -2,7 +2,9 @@
 import type { Ability, Effect, Passive, Quantity, WeaponSet } from '../types';
 import { DESIGN_STATUS_LABELS, PASSIVE_CATEGORY_LABELS } from '../types';
 import { EFFECT_TARGET_LABELS, effectDef } from '../effects';
-import { describeEffect, describeRule, generateAbilityDescription, generatePassiveDescription } from '../descriptions';
+import { describeCondition, describeEffect, describeFollowUp, describeRule, generateAbilityDescription, generatePassiveDescription } from '../descriptions';
+import { describeRecipients, describeWeaponFilter, triggerDef } from '../mechanics';
+import { LIFETIME_LABELS } from '../types';
 import { fmtQ } from '../quantity';
 import type { DesignModel, ItemApproval, ItemInfo } from './model';
 import { approvalCounts } from './model';
@@ -25,6 +27,10 @@ export function effectMd(e: Effect, indent = ''): string[] {
     else if (typeof v === 'boolean') lines.push(`${indent}  - ${label}: ${v ? 'yes' : 'no'}`);
     else lines.push(`${indent}  - ${label}: ${v.trim() ? v : UNSPECIFIED}`);
   }
+  if (e.lifetime) lines.push(`${indent}  - Lifetime: ${LIFETIME_LABELS[e.lifetime]}${e.lifetime === 'unknown' ? ' (UNRESOLVED)' : ''}`);
+  else if (def?.timed) lines.push(`${indent}  - Lifetime: not specified (legacy; implied by the duration field)`);
+  if (e.recipients) lines.push(`${indent}  - Recipients: ${describeRecipients(e.recipients)}; origin ${e.recipients.origin}; line of sight ${e.recipients.lineOfSight}`);
+  if (e.conditions?.length) lines.push(`${indent}  - Structured conditions (${e.conditionLogic ?? 'all'}): ${e.conditions.map((c) => describeCondition(c, (x) => x)).join('; ')}`);
   if (e.condition.trim()) lines.push(`${indent}  - Condition: ${e.condition.trim()}`);
   if (e.notes.trim()) lines.push(`${indent}  - Notes: ${e.notes.trim()}`);
   return lines;
@@ -54,6 +60,13 @@ export function abilityMd(info: ItemInfo<Ability>, m: DesignModel, heading = '##
   L.push(`- Effects (${a.effects.length}):`);
   if (!a.effects.length) L.push('  - none defined');
   for (const e of a.effects) L.push(...effectMd(e, '  '));
+  if (a.followUp) {
+    const f = a.followUp;
+    L.push(`- Conditional follow-up (CME-08): ${describeFollowUp(a, m.nameOf)}`);
+    L.push(`  - Follow-up ability: ${f.abilityId ? `${m.nameOf(f.abilityId)} (\`${f.abilityId}\`)` : 'UNRESOLVED (not chosen)'}; unlock event \`${f.unlockEvent}\`; requires initial state active: ${f.requireInitialActive ? 'yes' : 'no'}; initial state ${q(f.initialStateDuration)}; window ${q(f.window)}; max uses ${q(f.maxUses)}`);
+    L.push(`  - Slot: replaces this ability in the same slot (no extra hotbar slot); activation: player only; cooldown: ${f.cooldown}; resource cost: ${f.resourceCost}; ends initial state: ${f.endsInitialState ? 'yes' : 'no'}; on expiry: restore original; on weapon swap: ${f.onWeaponSwap}; on interrupt: ${f.onInterrupt}${[f.cooldown, f.resourceCost, f.onWeaponSwap, f.onInterrupt].includes('unknown') ? ' (UNRESOLVED items: do not guess)' : ''}`);
+    if (f.notes.trim()) L.push(`  - Notes: ${f.notes.trim()}`);
+  }
   L.push('');
   return L;
 }
@@ -70,14 +83,22 @@ export function passiveMd(info: ItemInfo<Passive>, m: DesignModel, heading = '##
   p.rules.forEach((r, i) => {
     L.push(`- Rule ${i + 1} (\`${r.id}\`): ${describeRule(r, m.nameOf)}`);
     L.push(`  - Trigger: ${r.trigger.type}${r.trigger.abilityIds.length ? ` [${r.trigger.abilityIds.map(m.nameOf).join(', ')}]` : ''}${r.trigger.type.endsWith('threshold') ? ` ${r.trigger.thresholdDirection} ${q(r.trigger.threshold)}` : ''}${r.trigger.text ? `; ${r.trigger.text}` : ''}; estimated trigger rate ${q(r.trigger.estimatedRate)} (designer estimate)`);
-    L.push(`  - Conditions (${r.conditionLogic}): ${r.conditions.length ? r.conditions.map((c) => `${c.negate ? 'not ' : ''}${c.type} ${c.comparison} ${q(c.threshold)}${c.text ? ` ${c.text}` : ''}`).join('; ') : 'none'}`);
+    const td = triggerDef(r.trigger.type);
+    L.push(`  - Trigger semantics: ${td.label}; direction ${td.direction}; actor ${td.actor}; recipient ${td.recipient}${td.legacy ? ` — LEGACY: ${td.legacy}` : ''}`);
+    if (r.trigger.filters) L.push(`  - Event filters: delivery ${r.trigger.filters.delivery}; damage type ${r.trigger.filters.damageType}${r.trigger.filters.sourceAbilityIds.length ? `; source abilities ${r.trigger.filters.sourceAbilityIds.map(m.nameOf).join(', ')}` : ''}${r.trigger.filters.sourceCategory ? `; source category ${r.trigger.filters.sourceCategory}` : ''}${r.trigger.filters.sourceWeapon ? `; source weapon ${describeWeaponFilter(r.trigger.filters.sourceWeapon, m.nameOf)}` : ''}`);
+    for (const alt of r.trigger.alternatives ?? []) L.push(`  - Alternative trigger \`${alt.id}\` (OR): \`${alt.type}\`${alt.abilityIds.length ? ` [${alt.abilityIds.map(m.nameOf).join(', ')}]` : ''}; estimated rate ${q(alt.estimatedRate)}${alt.conditions.length ? `; only if ${alt.conditions.map((c) => describeCondition(c, m.nameOf)).join(' and ')}` : ''}`);
+    if (r.trigger.alternatives?.length) L.push(`  - Alternatives overlap: ${r.trigger.alternativesOverlap ?? 'unknown'}; one activation per underlying event`);
+    L.push(`  - Conditions (${r.conditionLogic}): ${r.conditions.length ? r.conditions.map((c) => `${describeCondition(c, m.nameOf)} [\`${c.type}\`]`).join('; ') : 'none'}`);
     const rs = r.restrictions;
     L.push(`  - Restrictions: probability ${q(rs.probability)}; internal cooldown ${q(rs.internalCooldown)}; duration ${q(rs.duration)}; max stacks ${q(rs.maxStacks)}; target limit ${q(rs.targetLimit)}; stacking ${rs.stacking}; refresh ${rs.refresh}; once per event ${rs.oncePerEvent ? 'yes' : 'no'}; prevent recursion ${rs.preventRecursion ? 'yes' : 'no'}${rs.custom ? `; ${rs.custom}` : ''}`);
     for (const e of r.effects) L.push(...effectMd(e, '  '));
     for (const md of r.modifiers) {
       const targets = md.scope === 'specific' ? md.targetAbilityIds.map((id) => `${m.nameOf(id)} (\`${id}\`)`).join(', ') : md.scope === 'category' ? `category ${md.targetCategory ?? 'unknown'}` : md.scope;
       L.push(`  - Modifier \`${md.id}\`: ${md.property} ${md.operation} ${md.operation === 'text' ? txt(md.text) : q(md.value)} on ${targets}${md.effectId ? ` (effect \`${md.effectId}\`)` : ''}`);
+      if (md.enabled === false) L.push('    - DISABLED (kept for reference; not applied)');
+      if (md.conditions?.length) L.push(`    - Only while (${md.conditionLogic ?? 'all'}): ${md.conditions.map((c) => describeCondition(c, m.nameOf)).join('; ')}`);
       if (md.addedEffect) L.push(...effectMd(md.addedEffect, '    '));
+      if (md.replacementEffect) L.push(`    - Replacement effect:`, ...effectMd(md.replacementEffect, '    '));
     }
   });
   L.push('');

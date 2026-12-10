@@ -336,3 +336,12 @@ describe('CME-13 crowd-control duration', () => {
     expect(describeEffect(cc)).toMatch(/Slow \/ snare effects on self last shorter by 50%/);
   });
 });
+
+describe('validator regressions', () => {
+  it('weapon lifetime is satisfied by a rule-level weapon condition', () => {
+    const p = newPassive({ rules: [newPassiveRule({ conditions: [wieldGreat()], effects: [attr('parry_chance', 'percentage_points', 5, { lifetime: 'while_weapon_wielded' })] })] });
+    expect(validatePassive(p, new Map()).some((w) => w.code === 'lifetime_weapon_without_condition')).toBe(false);
+    const q2 = newPassive({ rules: [newPassiveRule({ effects: [attr('parry_chance', 'percentage_points', 5, { lifetime: 'while_weapon_wielded' })] })] });
+    expect(validatePassive(q2, new Map()).some((w) => w.code === 'lifetime_weapon_without_condition')).toBe(true);
+  });
+});
