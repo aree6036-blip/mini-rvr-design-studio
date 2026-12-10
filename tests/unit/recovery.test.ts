@@ -1,3 +1,4 @@
+import { APP_SCHEMA_VERSION } from '@/domain/types';
 /**
  * Spec 24.7 recovery tests that need the browser-side workspace code: migration protection,
  * restore atomicity (interrupted write), empty-store detection and pre-migration backup contents.
@@ -35,7 +36,7 @@ describe('migration protection (24.7)', () => {
     expect(received!.kind).toBe('pre-migration');
     expect((received!.data.abilities![0] as { name: string }).name).toBe('Old data');
     expect((await db.abilities.toArray())[0]!.name).toBe('Migrated');
-    expect((await db.meta.get('workspace'))!.schemaVersion).toBe(1);
+    expect((await db.meta.get('workspace'))!.schemaVersion).toBe(APP_SCHEMA_VERSION);
     expect(await migrateWorkspaceIfNeeded(async () => undefined, db)).toBe('none');
   });
 

@@ -18,6 +18,7 @@ import type {
 } from './types';
 import { APP_SCHEMA_VERSION } from './types';
 import { stableStringify } from './validation';
+import { followUpClosure } from './mechanics';
 import { newId, nowIso } from './ids';
 
 export interface WorkspaceData {
@@ -69,8 +70,13 @@ export function classDependencies(cls: ClassDesign, data: Pick<WorkspaceData, 'a
     for (const r of p.rules) {
       for (const a of r.trigger.abilityIds) if (abilityById.has(a)) abilityIds.add(a);
       for (const m of r.modifiers) for (const a of m.targetAbilityIds) if (abilityById.has(a)) abilityIds.add(a);
+      // schema 2: alternative-trigger / source-filter abilities
+      for (const alt of r.trigger.alternatives ?? []) for (const a of alt.abilityIds) if (abilityById.has(a)) abilityIds.add(a);
+      for (const a of r.trigger.filters?.sourceAbilityIds ?? []) if (abilityById.has(a)) abilityIds.add(a);
     }
   }
+  // CME-08: follow-up abilities (transitively) are dependencies of their initial abilities.
+  for (const f of followUpClosure(abilityIds, abilityById)) abilityIds.add(f);
   return { abilityIds, passiveIds, weaponIds, buildIds: new Set(builds.map((b) => b.id)) };
 }
 

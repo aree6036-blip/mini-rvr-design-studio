@@ -22,6 +22,11 @@ import {
   UNITS,
   WEAPON_HANDS,
   BALANCE_METRICS,
+  LIFETIME_MODES,
+  RECIPIENT_TYPES,
+  RECIPIENT_ORIGINS,
+  RECIPIENT_PRIORITIES,
+  REFRESH_POLICIES,
 } from './types';
 
 const id = z.string().min(1).max(200);
@@ -32,12 +37,79 @@ export const quantitySchema = z.object({
   status: z.enum(['set', 'unknown', 'not_applicable']),
 }).refine((q) => (q.status === 'set' ? q.value !== null : q.value === null), { message: 'Quantity value must be a number when set and null otherwise' });
 
+// --- schema 2 structured mechanics -----------------------------------------------------------
+export const weaponFilterSchema = z.object({
+  weaponSetIds: z.array(id),
+  categories: z.array(z.string()),
+  tags: z.array(z.string()),
+  hands: z.array(z.enum(WEAPON_HANDS)),
+  mainHandTypes: z.array(z.string()),
+  offHandTypes: z.array(z.string()),
+  damageTypes: z.array(z.enum(['physical', 'magical', 'mixed'])),
+  range: z.enum(['any', 'melee', 'ranged']),
+  mode: z.enum(['include', 'exclude']),
+});
+
+export const conditionSchema = z.object({
+  id,
+  type: z.enum(CONDITION_TYPES),
+  negate: z.boolean(),
+  threshold: quantitySchema,
+  comparison: z.enum(['below', 'above', 'at_least', 'at_most']),
+  refId: id.nullable(),
+  text: z.string(),
+  weaponFilter: weaponFilterSchema.optional(),
+});
+
+export const recipientSchema = z.object({
+  type: z.enum(RECIPIENT_TYPES),
+  origin: z.enum(RECIPIENT_ORIGINS),
+  radius: quantitySchema,
+  minRadius: quantitySchema,
+  coneAngle: quantitySchema,
+  maxTargets: quantitySchema,
+  includeSelf: z.enum(['include', 'exclude', 'unspecified']),
+  lineOfSight: z.enum(['required', 'not_required', 'unspecified']),
+  priority: z.enum(RECIPIENT_PRIORITIES),
+});
+
 export const effectSchema = z.object({
   id,
   type: z.string().min(1),
   target: z.enum(EFFECT_TARGETS),
   params: z.record(z.string(), z.union([quantitySchema, z.string(), z.boolean()])),
   condition: z.string(),
+  notes: z.string(),
+  lifetime: z.enum(LIFETIME_MODES).optional(),
+  conditions: z.array(conditionSchema).optional(),
+  conditionLogic: z.enum(['all', 'any']).optional(),
+  recipients: recipientSchema.optional(),
+});
+
+const ABILITY_CATEGORY_ENUM = z.enum(ABILITY_CATEGORIES);
+export const triggerFiltersSchema = z.object({
+  delivery: z.enum(['any', 'direct', 'periodic']),
+  damageType: z.enum(['any', 'physical', 'magical']),
+  sourceAbilityIds: z.array(id),
+  sourceCategory: ABILITY_CATEGORY_ENUM.nullable(),
+  sourceWeapon: weaponFilterSchema.nullable(),
+});
+
+export const followUpSchema = z.object({
+  abilityId: id.nullable(),
+  unlockEvent: z.enum(TRIGGER_TYPES),
+  requireInitialActive: z.boolean(),
+  initialStateDuration: quantitySchema,
+  window: quantitySchema,
+  maxUses: quantitySchema,
+  slot: z.literal('replace_same_slot'),
+  cooldown: z.enum(['shared', 'separate', 'initial_starts_after_follow_up', 'unknown']),
+  resourceCost: z.enum(['shared', 'separate', 'none', 'unknown']),
+  endsInitialState: z.boolean(),
+  onExpiry: z.literal('restore_original'),
+  onWeaponSwap: z.enum(['cancel', 'keep', 'unknown']),
+  onInterrupt: z.enum(['cancel', 'keep', 'unknown']),
+  activation: z.literal('player'),
   notes: z.string(),
 });
 
@@ -91,6 +163,7 @@ export const abilitySchema = z.object({
   vfxRequirements: z.string(),
   sfxRequirements: z.string(),
   effects: z.array(effectSchema),
+  followUp: followUpSchema.nullable().optional(),
 });
 
 export const modifierSchema = z.object({
@@ -104,17 +177,12 @@ export const modifierSchema = z.object({
   effectId: id.nullable(),
   addedEffect: effectSchema.nullable(),
   text: z.string(),
+  enabled: z.boolean().optional(),
+  conditions: z.array(conditionSchema).optional(),
+  conditionLogic: z.enum(['all', 'any']).optional(),
+  replacementEffect: effectSchema.nullable().optional(),
 });
 
-export const conditionSchema = z.object({
-  id,
-  type: z.enum(CONDITION_TYPES),
-  negate: z.boolean(),
-  threshold: quantitySchema,
-  comparison: z.enum(['below', 'above', 'at_least', 'at_most']),
-  refId: id.nullable(),
-  text: z.string(),
-});
 
 export const passiveRuleSchema = z.object({
   id,
@@ -127,6 +195,22 @@ export const passiveRuleSchema = z.object({
     weaponId: id.nullable(),
     text: z.string(),
     estimatedRate: quantitySchema,
+    filters: triggerFiltersSchema.optional(),
+    alternatives: z
+      .array(
+        z.object({
+          id,
+          type: z.enum(TRIGGER_TYPES),
+          abilityIds: z.array(id),
+          abilityCategory: ABILITY_CATEGORY_ENUM.nullable(),
+          text: z.string(),
+          estimatedRate: quantitySchema,
+          filters: triggerFiltersSchema.optional(),
+          conditions: z.array(conditionSchema),
+        }),
+      )
+      .optional(),
+    alternativesOverlap: z.enum(['disjoint', 'overlapping', 'unknown']).optional(),
   }),
   conditionLogic: z.enum(['all', 'any']),
   conditions: z.array(conditionSchema),
@@ -138,7 +222,7 @@ export const passiveRuleSchema = z.object({
     duration: quantitySchema,
     maxStacks: quantitySchema,
     stacking: z.enum(STACKING_BEHAVIORS),
-    refresh: z.enum(['refresh', 'extend', 'no_refresh']),
+    refresh: z.enum(REFRESH_POLICIES),
     targetLimit: quantitySchema,
     oncePerEvent: z.boolean(),
     preventRecursion: z.boolean(),
@@ -169,6 +253,7 @@ export const masteryPathSchema = z.object({
   nodes: z
     .array(z.object({ rank: z.union([z.literal(2), z.literal(4), z.literal(6), z.literal(8), z.literal(10)]), slotType: z.enum(['active', 'passive']), refId: id.nullable() }))
     .length(5),
+  icon: z.object({ iconId: z.string().min(1).max(200) }).optional(),
 });
 
 const statOverrides = z.object({
@@ -198,6 +283,7 @@ export const classSchema = z.object({
   statOverrides,
   derivedFromClassId: id.nullable(),
   derivedFromSnapshotId: id.nullable(),
+  icon: z.object({ iconId: z.string().min(1).max(200) }).optional(),
 });
 
 export const weaponSchema = z.object({
@@ -213,6 +299,9 @@ export const weaponSchema = z.object({
   damageType: z.enum(['physical', 'magical', 'mixed', 'unknown']),
   abilityIds: z.array(id.nullable()).length(4),
   compatibleClassIds: z.array(id),
+  weaponTags: z.array(z.string().max(60)).optional(),
+  mainHandType: z.string().optional(),
+  offHandType: z.string().optional(),
 });
 
 export const buildSchema = z.object({

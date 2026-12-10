@@ -1,6 +1,7 @@
 import type { Effect, EffectParamValue, EffectTarget, Quantity, Unit } from './types';
 import { newId } from './ids';
 import { unknownQ } from './quantity';
+import { ATTRIBUTE_KEYS, ATTRIBUTE_OPS, BARRIER_COMPARISON, BARRIER_POLICIES, CC_SELECTORS } from './mechanics';
 
 export type EffectGroup =
   | 'damage'
@@ -109,7 +110,24 @@ export const EFFECT_CATALOG: readonly EffectDef[] = [
   { type: 'self_heal', label: 'Self-healing', group: 'healing', defaultTarget: 'self', params: [amount], dimensions: ['survivability'], tag: 'self-heal', balance: 'numeric' },
   { type: 'life_steal', label: 'Life steal', group: 'healing', defaultTarget: 'self', params: [Q('percent', 'Damage converted', '%'), duration], dimensions: ['survivability'], tag: 'life-steal', balance: 'numeric' },
   // Defense
-  { type: 'barrier', label: 'Barrier', group: 'defense', timed: true, defaultTarget: 'self', params: [amount, duration], dimensions: ['survivability', 'ally_protection'], tag: 'barrier-generation', balance: 'numeric' },
+  {
+    type: 'barrier',
+    label: 'Barrier',
+    group: 'defense',
+    timed: true,
+    defaultTarget: 'self',
+    params: [
+      amount,
+      duration,
+      { key: 'reapplication', label: 'Reapplication while active', kind: 'enum', options: BARRIER_POLICIES, default: 'unspecified', help: 'CME-10: what happens when the barrier is applied again while one is active' },
+      { key: 'comparisonBasis', label: '"Stronger" compares', kind: 'enum', options: BARRIER_COMPARISON, default: 'unspecified', help: 'Only for "replace only if stronger"' },
+      Q('maxCapacity', 'Maximum capacity', 'hp', 'Cap for "add capacity up to the maximum"'),
+      Q('maxCount', 'Maximum barrier stacks', 'count', 'For independent stacks'),
+    ],
+    dimensions: ['survivability', 'ally_protection'],
+    tag: 'barrier-generation',
+    balance: 'numeric',
+  },
   { type: 'damage_mitigation', label: 'Damage mitigation', group: 'defense', timed: true, defaultTarget: 'self', params: [percent, duration], dimensions: ['survivability', 'ally_protection'], tag: 'damage-reduction', balance: 'numeric' },
   { type: 'damage_interception', label: 'Damage interception', group: 'defense', timed: true, defaultTarget: 'target', params: [Q('percent', 'Damage redirected', '%'), duration, maxTargets], dimensions: ['ally_protection'], tag: 'damage-redirection', balance: 'numeric' },
   { type: 'block_enhancement', label: 'Block enhancement', group: 'defense', timed: true, defaultTarget: 'self', params: [Q('percent', 'Block chance bonus', '%'), duration], dimensions: ['survivability'], tag: 'block', balance: 'numeric' },
@@ -140,6 +158,40 @@ export const EFFECT_CATALOG: readonly EffectDef[] = [
   modifierDef('casting_modifier', 'Casting modifier', 'cast-time-modification', ['offense', 'enemy_suppression']),
   modifierDef('cooldown_modifier', 'Cooldown modifier', 'cooldown-modification', ['group_support']),
   modifierDef('attack_speed_modifier', 'Attack-speed modifier', 'attack-speed', ['offense', 'enemy_suppression']),
+  {
+    type: 'attribute_modifier',
+    label: 'Attribute modifier',
+    group: 'buff_debuff',
+    timed: true,
+    defaultTarget: 'self',
+    params: [
+      { key: 'attribute', label: 'Attribute', kind: 'enum', options: ATTRIBUTE_KEYS, default: 'armor', help: 'CME-01: armor/resistance/attributes are distinct from direct damage mitigation' },
+      { key: 'operation', label: 'Operation', kind: 'enum', options: ATTRIBUTE_OPS, default: 'percent', help: 'percent = relative (10% − 5% → 9.5%); percentage points = absolute (10% − 5 pp → 5%)' },
+      Q('value', 'Value', 'none'),
+      duration,
+    ],
+    dimensions: ['survivability', 'offense'],
+    tag: 'attribute-modifier',
+    balance: 'numeric',
+  },
+  {
+    type: 'cc_duration_modifier',
+    label: 'Crowd-control duration modifier',
+    group: 'crowd_control',
+    timed: true,
+    defaultTarget: 'self',
+    params: [
+      { key: 'ccCategory', label: 'Crowd-control category', kind: 'enum', options: CC_SELECTORS, default: 'slow' },
+      { key: 'direction', label: 'Direction', kind: 'enum', options: ['incoming'], default: 'incoming', help: 'Duration of crowd control applied TO the recipient' },
+      { key: 'operation', label: 'Operation', kind: 'enum', options: ['percent', 'add'], default: 'percent', help: 'percent: −50 halves the duration; add: seconds' },
+      Q('value', 'Value', '%'),
+      Q('minDuration', 'Minimum duration', 's'),
+      duration,
+    ],
+    dimensions: ['survivability'],
+    tag: 'cc-duration-reduction',
+    balance: 'numeric',
+  },
   { type: 'buff_removal', label: 'Buff removal', group: 'buff_debuff', defaultTarget: 'target', params: [Q('count', 'Buffs removed', 'count')], dimensions: ['enemy_suppression'], tag: 'buff-removal', balance: 'numeric' },
   { type: 'debuff_removal', label: 'Debuff removal', group: 'buff_debuff', defaultTarget: 'self_and_allies', params: [Q('count', 'Debuffs removed', 'count')], dimensions: ['group_support', 'survivability'], tag: 'cleanse', balance: 'numeric' },
   // Movement

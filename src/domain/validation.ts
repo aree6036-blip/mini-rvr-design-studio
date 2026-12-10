@@ -8,8 +8,19 @@ import { effectDef, effectQuantity, effectText } from './effects';
 import { isSet, qv } from './quantity';
 import type { AbilityAnalysis } from './balance';
 import { buildIssues } from './mastery';
+import { validateAbilityMechanics, validatePassiveMechanics } from './mechanicsValidation';
 
 export type Severity = 'error' | 'warning' | 'info';
+/** Schema 2: what kind of problem a warning is (see mechanicsValidation.ts). Absent = general. */
+export type WarningCategory = 'invalid' | 'incomplete' | 'design' | 'unsupported' | 'discrepancy' | 'legacy';
+export const WARNING_CATEGORY_LABELS: Record<WarningCategory, string> = {
+  invalid: 'Invalid data',
+  incomplete: 'Incomplete draft',
+  design: 'Design warning',
+  unsupported: 'Unsupported calculation',
+  discrepancy: 'Description vs structure',
+  legacy: 'Legacy ambiguity',
+};
 
 export interface DesignWarning {
   entityId: Id;
@@ -21,6 +32,7 @@ export interface DesignWarning {
   message: string;
   /** Hash of the relevant inputs; acknowledgement is invalidated when this changes. */
   inputsHash: string;
+  category?: WarningCategory;
 }
 
 export const warningKey = (w: Pick<DesignWarning, 'entityId' | 'code' | 'detailKey'>) => `${w.entityId}|${w.code}|${w.detailKey}`;
@@ -53,8 +65,10 @@ function w(entityId: Id, entityKind: DesignWarning['entityKind'], code: string, 
 }
 
 const PERCENT_KEYS = new Set(['percent', 'critChance', 'critDamage', 'conditionChance']);
+/** Schema-2 parameters that are only needed for specific policies (validated by mechanicsValidation). */
+const OPTIONAL_PARAM = new Set(['maxCapacity', 'maxCount', 'minDuration']);
 
-export function validateAbility(a: Ability, allAbilityIds?: Set<Id>): DesignWarning[] {
+export function validateAbility(a: Ability, allAbilityIds?: Set<Id>, ctx?: { abilities?: Map<Id, Ability>; weapons?: Map<Id, WeaponSet> }): DesignWarning[] {
   const out: DesignWarning[] = [];
   const W = (code: string, sev: Severity, msg: string, inputs: unknown, key = '') => out.push(w(a.id, 'ability', code, sev, msg, inputs, key));
   if (!a.name.trim()) W('missing_name', 'error', 'Ability has no name.', a.name);
@@ -84,7 +98,7 @@ export function validateAbility(a: Ability, allAbilityIds?: Set<Id>): DesignWarn
       if (p.kind !== 'quantity') continue;
       const v = effectQuantity(e, p.key);
       if (!v) continue;
-      if (v.status === 'unknown' && def.balance === 'numeric' && !p.label.includes('optional') && p.key !== 'maxStacks' && p.key !== 'hits')
+      if (v.status === 'unknown' && def.balance === 'numeric' && !p.label.includes('optional') && p.key !== 'maxStacks' && p.key !== 'hits' && !OPTIONAL_PARAM.has(p.key) && !(p.key === 'duration' && e.lifetime && e.lifetime !== 'fixed'))
         W('missing_effect_value', 'warning', `${def.label}: ${p.label} is unknown.`, v, `${e.id}.${p.key}`);
       if (isSet(v) && v.value < 0) W('negative_effect_value', 'error', `${def.label}: ${p.label} is negative.`, v, `${e.id}.${p.key}`);
       if (isSet(v) && PERCENT_KEYS.has(p.key) && v.value > 100 && ['damage_mitigation', 'slow', 'evasion', 'block_enhancement', 'parry_enhancement', 'damage_interception', 'conditional_damage'].includes(e.type))
@@ -103,10 +117,11 @@ export function validateAbility(a: Ability, allAbilityIds?: Set<Id>): DesignWarn
     }
   }
   if (allAbilityIds) void allAbilityIds;
+  out.push(...validateAbilityMechanics(a, ctx?.abilities, ctx?.weapons));
   return out;
 }
 
-export function validatePassive(p: Passive, abilities: Map<Id, Ability>): DesignWarning[] {
+export function validatePassive(p: Passive, abilities: Map<Id, Ability>, weapons?: Map<Id, WeaponSet>): DesignWarning[] {
   const out: DesignWarning[] = [];
   const W = (code: string, sev: Severity, msg: string, inputs: unknown, key = '') => out.push(w(p.id, 'passive', code, sev, msg, inputs, key));
   if (!p.name.trim()) W('missing_name', 'error', 'Passive has no name.', p.name);
@@ -143,7 +158,7 @@ export function validatePassive(p: Passive, abilities: Map<Id, Ability>): Design
       if (def?.balance === 'descriptive') W('unsupported_custom', 'info', `Custom effect not included in numerical estimates: ${effectText(e, 'text') || '(no description)'}`, e, e.id);
       if (def) for (const prm of def.params) {
         const v = effectQuantity(e, prm.key);
-        if (prm.kind === 'quantity' && v && v.status === 'unknown' && def.balance === 'numeric' && prm.key !== 'maxStacks' && prm.key !== 'hits' && !(prm.key === 'duration' && isSet(rest.duration)))
+        if (prm.kind === 'quantity' && v && v.status === 'unknown' && def.balance === 'numeric' && prm.key !== 'maxStacks' && prm.key !== 'hits' && !OPTIONAL_PARAM.has(prm.key) && !(prm.key === 'duration' && (isSet(rest.duration) || (e.lifetime && e.lifetime !== 'fixed'))))
           W('missing_effect_value', 'warning', `${def.label}: ${prm.label} is unknown.`, v, `${e.id}.${prm.key}`);
       }
       if ((e.type === 'invulnerability' || e.type === 'cc_immunity') && t.type === 'always') W('permanent_immunity', 'warning', `${def?.label} on an always-active passive is permanent immunity.`, e, e.id);
@@ -158,7 +173,7 @@ export function validatePassive(p: Passive, abilities: Map<Id, Ability>): Design
         for (const id of m.targetAbilityIds) if (!abilities.has(id)) W('missing_ability_ref', 'error', 'Modifier references an ability that does not exist.', id, `${m.id}.${id}`);
       }
       if (m.scope === 'category' && !m.targetCategory) W('modifier_no_category', 'warning', 'Category modifier without a category.', m, m.id);
-      if (['add', 'percent', 'set'].includes(m.operation) && !['add_effect', 'remove_effect', 'targeting', 'behavior', 'weapon_requirements'].includes(m.property) && !isSet(m.value))
+      if (['add', 'percent', 'set', 'multiply'].includes(m.operation) && !['add_effect', 'remove_effect', 'replace_effect', 'targeting', 'behavior', 'weapon_requirements', 'activation'].includes(m.property) && !isSet(m.value))
         W('modifier_missing_value', 'warning', `Modifier on ${m.property} has no numeric value.`, m, m.id);
       if ((m.property === 'effect_magnitude' || m.property === 'remove_effect') && m.scope === 'specific') {
         const tgt = abilities.get(m.targetAbilityIds[0] ?? '');
@@ -173,6 +188,7 @@ export function validatePassive(p: Passive, abilities: Map<Id, Ability>): Design
     }
     for (const [k, n] of textProps) if (n > 1) W('conflicting_replacement', 'warning', `Multiple modifiers replace ${k.split('|')[0]} behavior on the same abilities.`, k, k);
   }
+  out.push(...validatePassiveMechanics(p, abilities, weapons));
   return out;
 }
 

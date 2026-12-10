@@ -34,7 +34,7 @@ export default function AbilitiesWorkspace() {
   return <DesignerFrame kind="ability" items={abilities} currentId={id} categories={ABILITY_CATEGORY_OPTIONS} onCreate={() => void create()} renderEditor={(a) => <AbilityEditor key={a.id} ability={a} />} />;
 }
 
-type QKey = { [K in keyof Ability]: Ability[K] extends Quantity ? K : never }[keyof Ability];
+type QKey = { [K in keyof Ability]-?: Ability[K] extends Quantity ? K : never }[keyof Ability];
 
 function Q({ ed, k, label, hint }: { ed: EntityEditor<Ability>; k: QKey; label: string; hint?: string }) {
   return (

@@ -93,7 +93,18 @@ export async function exportWorkspace(kind: BackupKind, label = '', db: StudioDB
 
 export type Migration = (data: Record<string, unknown[]>) => Record<string, unknown[]>;
 /** migrations[n] upgrades data from schema n to n+1. */
-export const MIGRATIONS: Record<number, Migration> = {};
+export const MIGRATIONS: Record<number, Migration> = {
+  /**
+   * 1 → 2: structured combat mechanics + class/mastery icons. Every schema-2 field is optional,
+   * so schema-1 records are valid as they are. This migration deliberately changes NOTHING:
+   * legacy ambiguity (e.g. the direction-less 'critical_hit' trigger, generic mitigation used
+   * for armor, text-only weapon conditions) is never reinterpreted; validation flags it and the
+   * owner decides. Snapshots (including approved ones) are carried over byte-for-byte, so their
+   * content hashes still verify. Icon defaults are suggestions computed at display time, not
+   * written. See SCHEMA_MIGRATIONS.md.
+   */
+  1: (data) => data,
+};
 
 export function migrateData(data: Record<string, unknown[]>, from: number, to = APP_SCHEMA_VERSION, registry = MIGRATIONS): Record<string, unknown[]> {
   if (from > to) throw new Error(`Backup schema ${from} is newer than this application (${to}). Update the application first.`);

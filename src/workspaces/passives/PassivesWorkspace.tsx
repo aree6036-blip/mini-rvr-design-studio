@@ -9,6 +9,7 @@ import { describeModifier, describeRule, generatePassiveDescription } from '@/do
 import { validatePassive } from '@/domain/validation';
 import { analyzePassive, abilityCycle } from '@/domain/balance';
 import { applyModifiers, modifierTargets } from '@/domain/modifiers';
+import { CONDITION_LABELS, MODIFIER_PROP_DEFS, TRIGGER_LABELS, modifierOperationsFor, modifierValueUnit } from '@/domain/mechanics';
 import { effectDef, newEffect } from '@/domain/effects';
 import { newId } from '@/domain/ids';
 import { unknownQ } from '@/domain/quantity';
@@ -26,75 +27,17 @@ import { MetricsTable, MODIFIER_ORDER_NOTE, ModifiedValues, ScenarioSelect, pass
 const human = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/, (c) => c.toUpperCase());
 const CATEGORY_OPTIONS = PASSIVE_CATEGORIES.map((c) => ({ value: c, label: PASSIVE_CATEGORY_LABELS[c] }));
 
-export const TRIGGER_LABELS: Record<TriggerType, string> = {
-  always: 'Always active',
-  successful_attack: 'Successful attack',
-  critical_hit: 'Critical hit',
-  successful_block: 'Successful block',
-  successful_parry: 'Successful parry',
-  successful_dodge: 'Successful dodge',
-  receive_damage: 'Receive damage',
-  deal_damage: 'Deal damage',
-  heal_ally: 'Heal an ally',
-  receive_healing: 'Receive healing',
-  interrupt_enemy: 'Interrupt an enemy',
-  apply_cc: 'Apply crowd control',
-  use_ability: 'Use a selected ability',
-  use_ability_category: 'Use an ability category',
-  enter_combat: 'Enter combat',
-  leave_combat: 'Leave combat',
-  defeat_enemy: 'Defeat an enemy',
-  health_threshold: 'Cross a health threshold',
-  resource_threshold: 'Cross a resource threshold',
-  equip_weapon: 'Equip a weapon',
-  custom: 'Custom trigger',
-};
+export { TRIGGER_LABELS } from '@/domain/mechanics';
 
-const CONDITION_LABELS: Record<ConditionType, string> = {
-  health_threshold: 'Health threshold',
-  resource_threshold: 'Resource threshold',
-  weapon_equipped: 'Weapon equipped',
-  ability_equipped: 'Ability equipped',
-  ability_used: 'Specific ability used',
-  buff_present: 'Buff present',
-  debuff_present: 'Debuff present',
-  ally_nearby: 'Allies nearby',
-  enemy_nearby: 'Enemies nearby',
-  target_type: 'Target type',
-  combat_state: 'Combat state',
-  positional: 'Positional relationship',
-  mastery_requirement: 'Mastery requirement',
-  custom: 'Custom condition',
-};
-
-const PROP_UNIT: Record<ModifierProperty, Unit> = {
-  damage: 'hp',
-  healing: 'hp',
-  cooldown: 's',
-  cast_time: 's',
-  duration: 's',
-  range: 'studs',
-  radius: 'studs',
-  max_targets: 'targets',
-  resource_cost: 'resource',
-  effect_magnitude: 'none',
-  add_effect: 'none',
-  remove_effect: 'none',
-  targeting: 'none',
-  behavior: 'none',
-  weapon_requirements: 'none',
-};
-const TEXT_PROPS = new Set<ModifierProperty>(['targeting', 'behavior', 'weapon_requirements']);
-const STRUCT_PROPS = new Set<ModifierProperty>(['add_effect', 'remove_effect']);
+const TEXT_PROPS = new Set<ModifierProperty>(MODIFIER_PROP_DEFS.filter((d) => d.kind === 'text').map((d) => d.key));
+const STRUCT_PROPS = new Set<ModifierProperty>(MODIFIER_PROP_DEFS.filter((d) => d.kind === 'effect_struct').map((d) => d.key));
 
 export function operationsFor(p: ModifierProperty): ModifierOperation[] {
-  if (TEXT_PROPS.has(p)) return ['text'];
-  if (STRUCT_PROPS.has(p)) return ['text'];
-  return ['percent', 'add', 'set'];
+  return modifierOperationsFor(p);
 }
 
 export function unitFor(p: ModifierProperty, op: ModifierOperation): Unit {
-  return op === 'percent' ? '%' : PROP_UNIT[p];
+  return modifierValueUnit(p, op);
 }
 
 /** Keep a modifier internally consistent after a property/operation change. */

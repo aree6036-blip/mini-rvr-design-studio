@@ -7,6 +7,7 @@
 import type { Ability, ClassStatOverrides, CombatRules, Effect, Passive, PassiveRule, ScenarioProfile, Unit, WeaponSet } from './types';
 import { effectDef, effectQuantity, effectText, isHostileTarget } from './effects';
 import { qv } from './quantity';
+import { barrierPotential, combinedTriggerRate, reactiveUptime, recipientCount } from './mechanics';
 
 export type MetricKind = 'theoretical' | 'expected';
 export type MetricStatus = 'ok' | 'unknown' | 'invalid' | 'not_applicable';
@@ -227,11 +228,21 @@ export function estimateEffect(e: Effect, a: Ability, ctx: BalanceContext): Effe
   };
   if (!def || def.balance !== 'numeric') return { ...base, supported: false, note: 'Custom or unsupported effect: not included in numerical estimates.' };
 
-  const areaTarget = e.target === 'enemies_in_area' || e.target === 'allies_in_area' || e.target === 'self_and_allies' || e.type === 'area_damage' || e.type === 'area_heal';
-  const allyArea = e.target === 'allies_in_area' || e.target === 'self_and_allies' || e.type === 'area_heal';
-  const nearby = allyArea ? sc.nearbyAllies + (e.target === 'self_and_allies' ? 1 : 0) : sc.nearbyEnemies;
-  const effectCap = q(e, 'maxTargets') ?? qv(a.maxTargets);
-  const targets = areaTarget ? affectedTargets(nearby, effectCap, ctx.rules.areaTargetCap) : 1;
+  let targets: number;
+  let recipientNote: string | undefined;
+  if (e.recipients) {
+    // CME-09: explicit recipients and geometry take precedence over the legacy target.
+    const rc = recipientCount(e.recipients, sc, ctx.rules.areaTargetCap);
+    targets = rc.count;
+    if (rc.notes.length) recipientNote = rc.notes.join(' ');
+  } else {
+    const areaTarget = e.target === 'enemies_in_area' || e.target === 'allies_in_area' || e.target === 'self_and_allies' || e.type === 'area_damage' || e.type === 'area_heal';
+    const allyArea = e.target === 'allies_in_area' || e.target === 'self_and_allies' || e.type === 'area_heal';
+    const nearby = allyArea ? sc.nearbyAllies + (e.target === 'self_and_allies' ? 1 : 0) : sc.nearbyEnemies;
+    const effectCap = q(e, 'maxTargets') ?? qv(a.maxTargets);
+    targets = areaTarget ? affectedTargets(nearby, effectCap, ctx.rules.areaTargetCap) : 1;
+  }
+  if (recipientNote) base.note = recipientNote;
 
   if (DAMAGE.has(e.type)) {
     let per = raw;
@@ -252,7 +263,12 @@ export function estimateEffect(e: Effect, a: Ability, ctx: BalanceContext): Effe
   if (e.type === 'barrier') {
     return { ...base, expectedPerTarget: raw, targets, expectedTotal: raw === null ? null : finite(raw * targets) };
   }
+  if (e.type === 'attribute_modifier' || e.type === 'cc_duration_modifier') {
+    return { ...base, raw: null, unit: 'none', note: 'Attribute and crowd-control duration modifiers are evaluated in the derived attributes panel, not per use.' };
+  }
   if (HARD_CC.has(e.type) || SOFT_CC_DURATION.has(e.type) || def.timed || e.type === 'invulnerability' || e.type === 'cc_immunity') {
+    if (e.lifetime && e.lifetime !== 'fixed' && e.lifetime !== 'instant')
+      return { ...base, raw: null, unit: 's', targets, missing: [], note: `Lifetime "${e.lifetime.replace(/_/g, ' ')}": no fixed duration, so per-use duration and uptime are not applicable.` };
     const d = q(e, 'duration');
     const hostile = isHostileTarget(e.target);
     const exp = d === null ? null : hostile && (HARD_CC.has(e.type) || SOFT_CC_DURATION.has(e.type)) ? d * (1 - pct(sc.ccResistance)) * pct(sc.hitProbability) : d;
@@ -393,41 +409,49 @@ export interface RuleAnalysis {
 export function analyzePassiveRule(rule: PassiveRule, ctx: BalanceContext, cycleOfTriggerAbility?: number | null): RuleAnalysis {
   const notes: string[] = [];
   const r = rule.restrictions;
-  let triggerRate: number | null = qv(rule.trigger.estimatedRate);
   const sc = ctx.scenario;
-  if (triggerRate === null) {
-    // Derive from scenario where the trigger is documented by the scenario profile.
-    if (rule.trigger.type === 'successful_block') triggerRate = sc.blockFrequency / 60;
-    else if (rule.trigger.type === 'successful_dodge') triggerRate = sc.dodgeFrequency / 60;
-    else if (rule.trigger.type === 'interrupt_enemy') triggerRate = sc.interruptFrequency / 60;
-    else if (rule.trigger.type === 'use_ability' && cycleOfTriggerAbility) triggerRate = 1 / cycleOfTriggerAbility;
-    if (triggerRate !== null) notes.push(`Trigger rate taken from scenario/ability cycle: ${triggerRate.toFixed(3)}/s.`);
-  }
   const always = rule.trigger.type === 'always';
+  // CME-06: primary + alternative triggers, one activation per underlying event.
+  const est = combinedTriggerRate(rule.trigger, sc, () => (cycleOfTriggerAbility ? 1 / cycleOfTriggerAbility : null));
+  const triggerRate = est.rate;
+  if (!always) notes.push(...est.notes);
   const prob = qv(r.probability) ?? (r.probability.status === 'not_applicable' ? 100 : null);
   const icd = qv(r.internalCooldown);
   const rate = always ? null : passiveActivationRate(triggerRate, prob, icd);
   if (!always) notes.push('Activation estimate assumes independent Poisson triggers and a non-extending internal cooldown: rate = r / (1 + r × ICD).');
   const metrics: Metric[] = [];
+  const approx = est.approximate ? ['Approximate: alternative triggers may overlap (upper bound).'] : [];
   if (!always) {
-    metrics.push(metric('activation_rate', 'Estimated activations per minute', rate === null ? null : rate * 60, 'per_min', 'expected', notes.slice()));
+    metrics.push(metric('activation_rate', 'Estimated activations per minute', rate === null ? null : rate * 60, 'per_min', 'expected', [...notes, ...approx], undefined, rate === null && est.unknownParts.length ? `Unknown trigger rate: ${est.unknownParts.join(', ')} (known part ${(est.knownPart * 60).toFixed(2)}/min).` : undefined));
     metrics.push(metric('activations_per_encounter', 'Estimated activations per encounter', rate === null ? null : rate * sc.encounterDuration, 'count', 'expected', [`Encounter ${sc.encounterDuration}s`]));
   }
-  const dur = qv(r.duration);
-  if (!always && dur !== null && rate !== null) {
-    const up = Math.min(1, rate * dur);
-    metrics.push(metric('passive_uptime', 'Estimated effect uptime', up * 100, '%', 'expected', ['uptime ≈ min(1, activation rate × duration); overlapping activations refresh rather than stack.']));
+  // CME-11: uptime honours the refresh policy (lockout) - uses the rule duration, else the first timed effect duration.
+  const effDur = rule.effects.map((e) => (e.lifetime && e.lifetime !== 'fixed' ? null : q(e, 'duration'))).find((x) => x !== null) ?? null;
+  const dur = qv(r.duration) ?? effDur;
+  if (!always && dur !== null) {
+    const pr = prob === null ? null : prob / 100;
+    const up = reactiveUptime(triggerRate === null || pr === null ? null : triggerRate * pr, dur, icd, r.refresh);
+    metrics.push(metric('passive_uptime', 'Estimated effect uptime', up.uptime === null ? null : up.uptime * 100, '%', 'expected', [up.note, `Refresh policy: ${r.refresh.replace(/_/g, ' ')}; stacking: ${r.stacking}.`, ...(up.exact ? [] : ['Approximate (upper bound).']), ...approx]));
   }
   for (const e of rule.effects) {
-    const { raw } = effectRawAmount(e);
-    if (raw === null) continue;
     if (always) continue;
     const def = effectDef(e.type);
-    if (rate === null) {
-      metrics.push(metric(`contrib_${e.id}`, `${def?.label ?? e.type} per second (contribution)`, null, 'hp/s', 'expected', []));
+    const { raw } = effectRawAmount(e);
+    const rc = e.recipients ? recipientCount(e.recipients, sc, ctx.rules.areaTargetCap) : null;
+    const n = rc ? rc.count : 1;
+    const rcNotes = rc ? [`Recipients per activation: ${n}${rc.uncertain ? ' (uncertain)' : ''}.`, ...rc.notes] : [];
+    if (e.type === 'barrier') {
+      const pot = barrierPotential(rate, raw === null ? null : raw * n);
+      metrics.push(metric(`barrier_potential_${e.id}`, 'Barrier generated per second (potential, not absorbed)', pot, 'hp/s', 'expected', ['Generated = activations × barrier amount × recipients. Absorbed damage, overwrites and waste depend on incoming-damage timing and are NOT estimated.', ...rcNotes]));
+      metrics.push(metric(`barrier_absorbed_${e.id}`, 'Barrier actually absorbed', null, 'hp/s', 'expected', [], 'not_applicable', 'Unsupported: requires a damage-timing model (no combat simulation).'));
       continue;
     }
-    metrics.push(metric(`contrib_${e.id}`, `${def?.label ?? e.type} per second (contribution)`, raw * rate, 'hp/s', 'expected', ['Raw amount × activation rate; before mitigation.']));
+    if (raw === null) continue;
+    if (rate === null) {
+      metrics.push(metric(`contrib_${e.id}`, `${def?.label ?? e.type} per second (contribution)`, null, 'hp/s', 'expected', rcNotes));
+      continue;
+    }
+    metrics.push(metric(`contrib_${e.id}`, `${def?.label ?? e.type} per second (contribution)`, raw * rate * n, 'hp/s', 'expected', ['Raw amount × activation rate × recipients; before mitigation.', ...rcNotes, ...approx]));
   }
   return { ruleId: rule.id, activationRate: rate, activationsPerEncounter: rate === null ? null : finite(rate * sc.encounterDuration), metrics, notes };
 }

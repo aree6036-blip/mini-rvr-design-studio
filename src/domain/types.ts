@@ -11,7 +11,14 @@
  *    copies, so later edits can never change a snapshot.
  */
 
-export const APP_SCHEMA_VERSION = 1;
+/**
+ * Schema history (see SCHEMA_MIGRATIONS.md):
+ *  1 - initial release.
+ *  2 - structured combat mechanics (CME-01..13) and class/mastery icons (ICON-01..06).
+ *      All new fields are OPTIONAL; schema-1 records are valid schema-2 records and are never
+ *      reinterpreted (legacy ambiguity is flagged by validation instead).
+ */
+export const APP_SCHEMA_VERSION = 2;
 
 export type Id = string;
 
@@ -55,6 +62,8 @@ export const UNITS = [
   'per_min', // events per minute
   'x', // multiplier
   'armor', // armor rating points
+  'pp', // percentage points (absolute change of a percentage)
+  'studs_per_s', // movement speed
   'none',
 ] as const;
 export type Unit = (typeof UNITS)[number];
@@ -73,6 +82,8 @@ export const UNIT_LABELS: Record<Unit, string> = {
   per_min: '/min',
   x: '×',
   armor: 'armor',
+  pp: 'pp',
+  studs_per_s: 'studs/s',
   none: '',
 };
 
@@ -283,7 +294,150 @@ export interface Effect {
   /** Optional condition text (e.g. "if target is below 50% health"). */
   condition: string;
   notes: string;
+  // --- schema 2 (all optional; absent = legacy behaviour) -----------------------------------
+  /** CME-12 explicit lifetime. Absent = legacy: lifetime implied by the duration field. */
+  lifetime?: LifetimeMode;
+  /** CME-02 structured conditions on this single effect (in addition to the rule's). */
+  conditions?: PassiveCondition[];
+  conditionLogic?: 'all' | 'any';
+  /** CME-09 explicit recipients and geometry. Absent = legacy `target`. */
+  recipients?: RecipientSpec;
 }
+
+// --- Structured combat mechanics (schema 2) ---------------------------------------------------
+
+/** CME-12: how long an effect lasts. Never encode "permanent" as a huge/zero/Infinity duration. */
+export const LIFETIME_MODES = [
+  'instant',
+  'fixed',
+  'while_enabled',
+  'while_condition',
+  'while_weapon_wielded',
+  'until_consumed',
+  'until_cancelled',
+  'while_channeling',
+  'unknown',
+] as const;
+export type LifetimeMode = (typeof LIFETIME_MODES)[number];
+export const LIFETIME_LABELS: Record<LifetimeMode, string> = {
+  instant: 'Instant',
+  fixed: 'Fixed duration',
+  while_enabled: 'Permanent while passive is enabled',
+  while_condition: 'While conditions are true',
+  while_weapon_wielded: 'While the eligible weapon is wielded',
+  until_consumed: 'Until consumed',
+  until_cancelled: 'Until cancelled',
+  while_channeling: 'While channeling',
+  unknown: 'Unknown (to be decided)',
+};
+
+/** CME-02: reusable weapon filter. All non-empty criteria must match (AND); `mode` inverts. */
+export interface WeaponFilter {
+  weaponSetIds: Id[];
+  /** Matches WeaponSet.weaponCategory, case-insensitive. */
+  categories: string[];
+  /** Matches WeaponSet.weaponTags; every listed tag must be present. */
+  tags: string[];
+  hands: WeaponHands[];
+  mainHandTypes: string[];
+  offHandTypes: string[];
+  damageTypes: ('physical' | 'magical' | 'mixed')[];
+  range: 'any' | 'melee' | 'ranged';
+  mode: 'include' | 'exclude';
+}
+
+/** CME-09 recipients. */
+export const RECIPIENT_TYPES = [
+  'self',
+  'target',
+  'attacker',
+  'triggering_ally',
+  'protected_ally',
+  'nearby_allies',
+  'nearby_enemies',
+  'group',
+  'squad',
+  'realm_in_area',
+] as const;
+export type RecipientType = (typeof RECIPIENT_TYPES)[number];
+export const RECIPIENT_ORIGINS = ['owner', 'triggering_target', 'attacker', 'triggering_ally', 'location', 'deployable'] as const;
+export type RecipientOrigin = (typeof RECIPIENT_ORIGINS)[number];
+export const RECIPIENT_PRIORITIES = ['unspecified', 'nearest', 'lowest_health', 'lowest_health_percent', 'random', 'highest_threat'] as const;
+export type RecipientPriority = (typeof RECIPIENT_PRIORITIES)[number];
+
+export interface RecipientSpec {
+  type: RecipientType;
+  origin: RecipientOrigin;
+  radius: Quantity; // studs
+  minRadius: Quantity; // studs
+  coneAngle: Quantity; // deg
+  maxTargets: Quantity; // targets
+  includeSelf: 'include' | 'exclude' | 'unspecified';
+  lineOfSight: 'required' | 'not_required' | 'unspecified';
+  priority: RecipientPriority;
+}
+
+/** CME-04: event qualifiers for a trigger. */
+export interface TriggerFilters {
+  delivery: 'any' | 'direct' | 'periodic';
+  damageType: 'any' | 'physical' | 'magical';
+  /** Source ability (the ability that caused the event), by stable id. */
+  sourceAbilityIds: Id[];
+  sourceCategory: AbilityCategory | null;
+  /** Source weapon of the event (e.g. "critical hits with a great weapon"). */
+  sourceWeapon: WeaponFilter | null;
+}
+
+/** CME-06: an alternative trigger of the same rule (OR). */
+export interface TriggerAlternative {
+  id: Id;
+  type: TriggerType;
+  abilityIds: Id[];
+  abilityCategory: AbilityCategory | null;
+  text: string;
+  estimatedRate: Quantity; // per_s
+  filters?: TriggerFilters;
+  /** Conditions that apply to this alternative only. */
+  conditions: PassiveCondition[];
+}
+
+/** CME-08: conditional follow-up action of an initial ability. */
+export interface FollowUpSpec {
+  /** The follow-up ability (stable id). It is NOT a hotbar slot of its own. */
+  abilityId: Id | null;
+  /** Event that unlocks the follow-up (e.g. successful_block). */
+  unlockEvent: TriggerType;
+  /** The unlock event must happen while the initial ability's state is active. */
+  requireInitialActive: boolean;
+  /** Duration of the initial ability state (e.g. block up to 3 s). */
+  initialStateDuration: Quantity; // s
+  /** How long the follow-up stays available after unlocking. */
+  window: Quantity; // s
+  maxUses: Quantity; // count
+  /** Follow-ups always replace the initial ability in the same slot (no extra hotbar slot). */
+  slot: 'replace_same_slot';
+  cooldown: 'shared' | 'separate' | 'initial_starts_after_follow_up' | 'unknown';
+  resourceCost: 'shared' | 'separate' | 'none' | 'unknown';
+  /** Using the follow-up ends the initial state (e.g. the kick ends the block). */
+  endsInitialState: boolean;
+  onExpiry: 'restore_original';
+  onWeaponSwap: 'cancel' | 'keep' | 'unknown';
+  onInterrupt: 'cancel' | 'keep' | 'unknown';
+  activation: 'player';
+  notes: string;
+}
+
+/** CME-11 refresh policies (lifetime), distinct from stacking policy. */
+export const REFRESH_POLICIES = ['refresh', 'extend', 'no_refresh', 'ignore_while_active', 'replace', 'after_expiry'] as const;
+export type RefreshPolicy = (typeof REFRESH_POLICIES)[number];
+export const REFRESH_LABELS: Record<RefreshPolicy, string> = {
+  refresh: 'Refresh duration',
+  extend: 'Extend duration',
+  no_refresh: 'No refresh (expiry unchanged)',
+  ignore_while_active: 'Ignore new triggers while active',
+  replace: 'Replace (new instance)',
+  after_expiry: 'Re-trigger only after expiry (ICD from expiry)',
+};
 
 export interface Ability extends EntityBase {
   kind: 'ability';
@@ -320,6 +474,8 @@ export interface Ability extends EntityBase {
   vfxRequirements: string;
   sfxRequirements: string;
   effects: Effect[];
+  /** CME-08 (schema 2): conditional follow-up action. */
+  followUp?: FollowUpSpec | null;
 }
 
 export const PASSIVE_CATEGORIES = [
@@ -362,6 +518,14 @@ export const TRIGGER_TYPES = [
   'resource_threshold',
   'equip_weapon',
   'custom',
+  // schema 2 - directional triggers (CME-04). 'critical_hit' above is LEGACY (direction unspecified).
+  'critical_hit_dealt',
+  'critical_hit_received',
+  'noncritical_hit_dealt',
+  'noncritical_hit_received',
+  'critical_heal_dealt',
+  'critical_heal_received',
+  'successful_disrupt',
 ] as const;
 export type TriggerType = (typeof TRIGGER_TYPES)[number];
 
@@ -375,6 +539,12 @@ export interface PassiveTrigger {
   text: string; // custom trigger text / extra detail
   /** Designer estimate of eligible trigger events per second, used by the Balance Lab. */
   estimatedRate: Quantity; // per_s
+  // --- schema 2 ---
+  filters?: TriggerFilters;
+  /** CME-06: alternative triggers (OR). The same underlying event activates the rule once. */
+  alternatives?: TriggerAlternative[];
+  /** How alternative events overlap for rate estimates. */
+  alternativesOverlap?: 'disjoint' | 'overlapping' | 'unknown';
 }
 
 export const CONDITION_TYPES = [
@@ -392,6 +562,9 @@ export const CONDITION_TYPES = [
   'positional',
   'mastery_requirement',
   'custom',
+  // schema 2 (CME-02). 'weapon_equipped' above is LEGACY (wielded vs loadout unspecified).
+  'weapon_wielded',
+  'weapon_in_loadout',
 ] as const;
 export type ConditionType = (typeof CONDITION_TYPES)[number];
 
@@ -403,6 +576,8 @@ export interface PassiveCondition {
   comparison: 'below' | 'above' | 'at_least' | 'at_most';
   refId: Id | null; // weapon/ability/mastery path reference
   text: string; // buff name, positional relation, custom text, etc.
+  /** CME-02 (schema 2): structured weapon criteria for weapon_wielded / weapon_in_loadout. */
+  weaponFilter?: WeaponFilter;
 }
 
 export const STACKING_BEHAVIORS = ['none', 'refresh', 'intensity', 'duration', 'independent', 'unbounded'] as const;
@@ -414,7 +589,8 @@ export interface PassiveRestrictions {
   duration: Quantity; // s
   maxStacks: Quantity; // stacks
   stacking: StackingBehavior;
-  refresh: 'refresh' | 'extend' | 'no_refresh';
+  /** Lifetime refresh policy (CME-11). Values after 'no_refresh' are schema 2. */
+  refresh: RefreshPolicy;
   targetLimit: Quantity; // targets
   oncePerEvent: boolean;
   preventRecursion: boolean;
@@ -437,10 +613,23 @@ export const MODIFIER_PROPERTIES = [
   'targeting',
   'behavior',
   'weapon_requirements',
+  // schema 2 (CME-03)
+  'channel_duration',
+  'charges',
+  'charge_recovery',
+  'min_range',
+  'cone_angle',
+  'barrier',
+  'resource_generation',
+  'tick_interval',
+  'max_stacks',
+  'replace_effect',
+  'activation',
 ] as const;
 export type ModifierProperty = (typeof MODIFIER_PROPERTIES)[number];
 
-export const MODIFIER_OPERATIONS = ['add', 'percent', 'set', 'text'] as const;
+/** add = flat; percent = relative (summed); multiply = factor (multiplied); set = replace; text = described. */
+export const MODIFIER_OPERATIONS = ['add', 'percent', 'set', 'text', 'multiply'] as const;
 export type ModifierOperation = (typeof MODIFIER_OPERATIONS)[number];
 
 export interface AbilityModifier {
@@ -458,6 +647,14 @@ export interface AbilityModifier {
   addedEffect: Effect | null;
   /** Description for text-based changes (targeting, behavior, weapon requirements). */
   text: string;
+  // --- schema 2 (CME-03) ---
+  /** Disabled modifiers are kept but not applied. Absent = enabled. */
+  enabled?: boolean;
+  /** Conditions for this modifier only (e.g. great weapon wielded). */
+  conditions?: PassiveCondition[];
+  conditionLogic?: 'all' | 'any';
+  /** For replace_effect: the replacement effect (replaces effectId). */
+  replacementEffect?: Effect | null;
 }
 
 export interface PassiveRule {
@@ -517,6 +714,14 @@ export interface MasteryPath {
   name: string;
   description: string;
   nodes: MasteryNode[]; // always 5, ordered by rank
+  /** ICON (schema 2): explicit icon assignment (registry key); absent = suggested default. */
+  icon?: EntityIconRef;
+}
+
+/** ICON-02: class/mastery icon assignment, stored by registry key, independent of names. */
+export interface EntityIconRef {
+  /** Key in the class/mastery icon registry (e.g. "class:soldier", "mastery:soldier.guardian"). Unknown keys render a fallback and are preserved. */
+  iconId: string;
 }
 
 export interface ClassStatOverrides {
@@ -546,6 +751,8 @@ export interface ClassDesign extends EntityBase {
   /** If this class is a working copy for an experiment, the class it was derived from. */
   derivedFromClassId: Id | null;
   derivedFromSnapshotId: Id | null;
+  /** ICON (schema 2): explicit class icon. */
+  icon?: EntityIconRef;
 }
 
 // --- Weapons ------------------------------------------------------------------------------------
@@ -565,7 +772,15 @@ export interface WeaponSet extends EntityBase {
   damageType: 'physical' | 'magical' | 'mixed' | 'unknown';
   abilityIds: (Id | null)[]; // length 4
   compatibleClassIds: Id[];
+  // --- schema 2 (CME-02) ---
+  /** Reusable tags for weapon conditions, e.g. great_weapon, shield, ranged, magical. */
+  weaponTags?: string[];
+  mainHandType?: string;
+  offHandType?: string;
 }
+
+/** Suggested weapon tags (free text is allowed too). */
+export const SUGGESTED_WEAPON_TAGS = ['great_weapon', 'shield', 'dual_wield', 'ranged', 'magical', 'melee', 'one_handed', 'two_handed', 'off_hand'] as const;
 
 // --- Player builds ------------------------------------------------------------------------------
 
