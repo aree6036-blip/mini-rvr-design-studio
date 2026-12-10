@@ -27,7 +27,7 @@ New optional fields: `Effect.lifetime/conditions/conditionLogic/recipients`; `Ab
 ## Verification (2026-12-10)
 - Owner's live backup (2026-12-08 04:09, schema 1): checksum match, validates, `migrateData` output
   byte-identical (stable stringify) to input, restore + re-export gives the same records in every
-  table (`tests/unit/soldierFixture.test.ts`).
+  table (owner-private `tests/unit/private/soldierFixture.test.ts`).
 - Soldier v46.0 package (schema 1): every record parses under schema 2 to the identical value;
   import keeps ids, slots and numbers; snapshot hashes verify after a backup/restore.
 - A tampered backup is rejected and the workspace is unchanged.

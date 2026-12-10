@@ -7,3 +7,7 @@ playwright-report/
 .studio-data/
 research-data/
 /tmp/
+
+# Owner-private Soldier design material (kept out of GitHub by owner decision 2026-12-10)
+tests/unit/private/
+docs/private/

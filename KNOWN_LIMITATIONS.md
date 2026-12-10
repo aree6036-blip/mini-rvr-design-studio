@@ -52,5 +52,5 @@
 - Recipients: the group total is unknown unless the cap/count is known.
 - Legacy `critical_hit` triggers (no direction) are flagged and not reinterpreted.
 - Icons: 24 fixed SVGs; no custom icon upload. The other five classes' icon suggestions are provisional, like their masteries.
-- The Soldier structured proposal is review material only; applying any of it is an owner decision. `docs/SOLDIER_STRUCTURED_MECHANICS_REVIEW.md` contains Soldier design details: decide before pushing it to GitHub.
+- The Soldier structured proposal is review material only; applying any of it is an owner decision. The review doc, delivery report and Soldier tests stay out of GitHub (owner decision 2026-12-10); they live in gitignored `docs/private/` and `tests/unit/private/` with copies in project files `design-studio/cme-icons/`.
 - Open owner question (unchanged): approved-snapshot export scope.

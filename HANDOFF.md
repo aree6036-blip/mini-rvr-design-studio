@@ -29,7 +29,7 @@ Read `AGENTS.md`, `ARCHITECTURE.md`, then the files you will build on: `src/doma
 - Read `docs/COMBAT_MECHANICS_REFERENCE.md` first. Registry and math: `src/domain/mechanics.ts`; validator: `mechanicsValidation.ts`; derived preview: `derived.ts`; editors: `src/workspaces/designer/mechanicsEditors.tsx`; preview: `src/workspaces/builds/MechanicsPreview.tsx`, `FollowUpPreview.tsx`; balance: `src/workspaces/balance/DerivedTab.tsx`; icons: `src/domain/entityIcons.ts`, `src/ui/EntityIconTile.tsx`, `IconPicker.tsx`, `npm run build:icons`.
 - Adding a mechanic: add the type in `types.ts`, the optional zod field in `schemas.ts` (zod strips unknown keys!), the registry entry + math in `mechanics.ts`, then editor, description, validation and export rows.
 - Modules reachable from `src/domain/export` must not use JSON imports or `import.meta.glob` (E2E specs import them under Playwright's Node loader).
-- Soldier v46 + live backup fixtures are private in `research-data/` (gitignored). Owner review: `docs/SOLDIER_STRUCTURED_MECHANICS_REVIEW.md`. Do not apply the proposal without the owner.
+- Soldier v46 + live backup fixtures are private in `research-data/` (gitignored). Owner review doc, delivery report and the Soldier tests (`soldierFixture.test.ts`, `support/soldierProposal.ts`) are owner-private: kept out of GitHub (gitignored `docs/private/`, `tests/unit/private/`), copies in project files `design-studio/cme-icons/`. Do not apply the proposal without the owner.
 - Next (owner): review the proposal, answer its decisions, OK the push + PC update. Snapshot export scope question still open.
 
 ## Done in checkpoint 5 (DS-M6 part 2, DS-M7)
