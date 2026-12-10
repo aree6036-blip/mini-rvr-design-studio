@@ -2,7 +2,17 @@
 
 **Accepted by the owner (Aaron) on 2026-12-10.** Open question still pending: approved-snapshot export scope (DELIVERY_REPORT section 18).
 
-_Last updated: 2026-12-07 (DS-M8 recovery and hardening)._
+_Last updated: 2026-12-10 (combat mechanics + icon upgrade, CME-01..13 / ICON-01..06; schema 2)._
+
+## 2026-12-10 combat mechanics and icon upgrade
+| Item | Status |
+|---|---|
+| CME-01..13 | **Done**: registry, schema 2, editors, descriptions, validation, Player Preview, Balance Lab, Compare, exports, snapshots, backup/restore. Unsupported analysis (Strength/Toughness/Willpower, disrupt, absorbed barrier, parry/disrupt rates) is labelled, not estimated. See `docs/COMBAT_MECHANICS_REFERENCE.md` |
+| ICON-01..06 | **Done**: 24 bundled SVGs, registry, picker, display in Classes, Mastery headers, Preview, Compare, Dashboard, Versions; dark/light tokens; fallbacks; package export/import |
+| Schema migration 1→2 | **Done** (identity), verified on the owner's live backup and the Soldier v46 package |
+| Soldier v46 | **Unchanged** (verified). Structured-correction proposal for owner review: `docs/SOLDIER_STRUCTURED_MECHANICS_REVIEW.md` |
+| Owner's PC | **Not updated yet** (upgrade not pushed; needs owner OK) |
+
 
 | Phase | Status |
 |---|---|

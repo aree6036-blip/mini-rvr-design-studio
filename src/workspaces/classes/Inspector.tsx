@@ -11,6 +11,7 @@ import { Badge, Empty, Field, QuantityInput, StatusBadge, TextInput, chooseActio
 import { AbilityIcon, EntityIcon, KIND_LABEL, kindOf } from '@/ui/icons';
 import { ValidationList, UsageList, pathFor } from '../designer/parts';
 import { useEntityEditor } from '../designer/useEntityEditor';
+import { useWeapons } from '@/state/data';
 import { passiveNames } from '../designer/balance';
 
 type Def = Ability | Passive;
@@ -86,7 +87,9 @@ export function DefInspector({ def, abilities, passives, classId }: { def: Def; 
   const names = useMemo(() => passiveNames(abilities, passives), [abilities, passives]);
   const abilityMap = useMemo(() => new Map(abilities.map((a) => [a.id, a])), [abilities]);
   const description = d.kind === 'ability' ? generateAbilityDescription(d) : generatePassiveDescription(d, names);
-  const warnings = useMemo(() => (d.kind === 'ability' ? validateAbility(d) : validatePassive(d, abilityMap)), [d, abilityMap]);
+  const weapons = useWeapons();
+  const weaponMap = useMemo(() => new Map(weapons.map((w) => [w.id, w])), [weapons]);
+  const warnings = useMemo(() => (d.kind === 'ability' ? validateAbility(d, undefined, { abilities: abilityMap, weapons: weaponMap }) : validatePassive(d, abilityMap, weaponMap)), [d, abilityMap, weaponMap]);
   const dis = ed.locked;
   const saveShared = async () => {
     const choice = await chooseAction(`Save changes to ${d.name}`, `${d.name} is used by ${ed.sharedBy} designs. Update it everywhere, or create an independent variant${classId ? ' used only by this class' : ''}?`, [

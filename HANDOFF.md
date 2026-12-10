@@ -1,7 +1,7 @@
 # HANDOFF — continue here
 
 ## Where things are
-- Code: this repo. Until the GitHub repo `aree6036-blip/mini-rvr-design-studio` exists, the latest state is a git bundle in project files: `/mnt/project-files/design-studio/mini-rvr-design-studio.bundle` (restore: `git clone /mnt/project-files/design-studio/mini-rvr-design-studio.bundle mini-rvr-design-studio`).
+- Code: GitHub `aree6036-blip/mini-rvr-design-studio` (private). `main` = accepted app (2e9f515). The combat-mechanics/icon upgrade is on local branch `claude/project-thread-5l23pk` and is **not pushed** (needs the owner's OK); a git bundle of it is in project files `/mnt/project-files/design-studio/cme-icons/`.
 - Research archive for tests: copy `/mnt/project-files/combat-research/mini-rvr-research.zip` to `research-data/` (gitignored). Never commit it.
 - Owner spec: project thread root message `cmsg_01YK9TZ7PdzH6RiAvgMtQ5gTHHeTwdLQ5tdXdEqx74f3GA`. Condensed checklists: `DEVELOPMENT_PLAN.md`.
 - Project memory note: `/channel_private/design-studio.md`.
@@ -24,6 +24,13 @@ Read `AGENTS.md`, `ARCHITECTURE.md`, then the files you will build on: `src/doma
 - Icons: `AbilityIcon` / `EntityIcon` (colour + shape by kind).
 - Layout: `.workspace` (padded scroll) or `.workspace.flush` + react-resizable-panels (`Group`/`Panel`/`Separator` in v4 — check the installed API) for multi-panel.
 - Add a Playwright spec per workspace in `tests/e2e/` that clicks every visible control.
+
+## Done 2026-12-10: combat mechanics (CME-01..13) + class/mastery icons (ICON-01..06)
+- Read `docs/COMBAT_MECHANICS_REFERENCE.md` first. Registry and math: `src/domain/mechanics.ts`; validator: `mechanicsValidation.ts`; derived preview: `derived.ts`; editors: `src/workspaces/designer/mechanicsEditors.tsx`; preview: `src/workspaces/builds/MechanicsPreview.tsx`, `FollowUpPreview.tsx`; balance: `src/workspaces/balance/DerivedTab.tsx`; icons: `src/domain/entityIcons.ts`, `src/ui/EntityIconTile.tsx`, `IconPicker.tsx`, `npm run build:icons`.
+- Adding a mechanic: add the type in `types.ts`, the optional zod field in `schemas.ts` (zod strips unknown keys!), the registry entry + math in `mechanics.ts`, then editor, description, validation and export rows.
+- Modules reachable from `src/domain/export` must not use JSON imports or `import.meta.glob` (E2E specs import them under Playwright's Node loader).
+- Soldier v46 + live backup fixtures are private in `research-data/` (gitignored). Owner review: `docs/SOLDIER_STRUCTURED_MECHANICS_REVIEW.md`. Do not apply the proposal without the owner.
+- Next (owner): review the proposal, answer its decisions, OK the push + PC update. Snapshot export scope question still open.
 
 ## Done in checkpoint 5 (DS-M6 part 2, DS-M7)
 Versions & Experiments `/versions` (`src/workspaces/versions/`, `src/db/versionOps.ts`, `?tab=versions|experiments&class=&snapshot=&experiment=`) and Import & Export `/transfer` (`src/workspaces/transfer/`, `src/domain/export/`, `src/db/transferImport.ts`, `?tab=export|import|history`). Details and APIs: `docs/VERSIONS.md`, `docs/IMPORT_EXPORT.md`. Reuse in later threads:

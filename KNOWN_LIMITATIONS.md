@@ -33,8 +33,24 @@
 - Accessibility semantics were simplified where ARIA patterns were invalid: the research table is a labelled group of rows (no grid role), editor tabs are buttons in a group, class slots are focusable groups. Screen reader testing with a real reader was not done.
 - Keyboard: moving a slot by keyboard uses dnd-kit's Space/Arrow/Space pattern; there is no dedicated "move slot up/down" shortcut. The reachability audit is heuristic (cursor:pointer elements), not a proof.
 - Performance numbers are from a sandbox VM with a six-ability class and the 3,280-record research set; large design workspaces and Windows hardware are unmeasured.
-- A workspace stored with an older schema for which no migration is registered writes a "Before migration" backup on every start while the migration stays postponed (no migrations exist yet; the schema is still version 1).
+- A workspace stored with an older schema for which no migration is registered writes a "Before migration" backup on every start while the migration stays postponed (schema is now 2; the 1→2 migration is registered and is an identity transform).
 - The service validates backup checksums and structure but not entity schemas (the browser does that before any restore); a backup with a valid checksum and invalid entities is offered but refused on restore.
 - jsPDF's bundle contains a dead reference to a CDN URL (never fetched; blocked by the service CSP); documented in `tests/unit/offline.test.ts`.
 - Verified on Windows (owner's PC): launcher, service on port 47820, research copy, shortcut. Not verified on Windows: Windows path handling of the backup-location checks, and the browser E2E suite.
 - Sample fixture: removal is all-or-nothing and blocked while owner designs use sample content; an owner build on a sample class is treated as sample content and removed with it. Marking skips definitions shared with owner designs. The E2E test uses the in-app fill action for bulk slots instead of hand-typing every definition.
+
+## Combat mechanics and icons (2026-12-10)
+- Strength, Toughness and Willpower are stored and shown but **unsupported** in numbers: the combat rules define no conversion. Disrupt chance has no base value. Both are labelled "unsupported".
+- Barrier: only potential (capacity × activations) is computed; the absorbed amount needs a damage timeline and is reported as unsupported.
+- Scenario profiles have no parry or disrupt frequency, so rates for those triggers are unknown unless the passive sets its own estimated rate.
+- Alternative triggers marked "overlapping" or "unknown" give an approximate (upper-bound) rate.
+- Refresh or extend with an ICD shorter than the duration gives an approximate upper-bound uptime.
+- Class potential has no active weapon, so weapon-wielded rules are shown as conditional there; use a saved build in Player Preview for active/inactive.
+- Conditions other than weapon conditions (health threshold, buff present, ...) cannot be evaluated without a simulation and stay conditional.
+- Follow-ups: the stepper is a rule explainer, not a timeline simulation; kick window, cooldown sharing and swap/interrupt behaviour are only as defined by the designer.
+- Description-vs-structure discrepancy detection is a text heuristic (keywords and numbers); it can miss mismatches or flag false positives; flags can be acknowledged.
+- Recipients: the group total is unknown unless the cap/count is known.
+- Legacy `critical_hit` triggers (no direction) are flagged and not reinterpreted.
+- Icons: 24 fixed SVGs; no custom icon upload. The other five classes' icon suggestions are provisional, like their masteries.
+- The Soldier structured proposal is review material only; applying any of it is an owner decision. `docs/SOLDIER_STRUCTURED_MECHANICS_REVIEW.md` contains Soldier design details: decide before pushing it to GitHub.
+- Open owner question (unchanged): approved-snapshot export scope.

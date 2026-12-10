@@ -30,6 +30,7 @@ import { useClasses, useExperiments, useSnapshots, useWorkspaceData } from '@/st
 import { useViewState } from '@/state/prefs';
 import { useShortcut } from '@/state/shortcuts';
 import { Badge, Checkbox, Dialog, Empty, Field, Select, StatusBadge, Tabs, TextArea, TextInput, SearchBox, confirmAction } from '@/ui/components';
+import { ClassIcon } from '@/ui/EntityIconTile';
 import { attempt, toast } from '@/ui/toast';
 import { newColumnId, type CompareColumn } from '../compare/columns';
 import { DiffView } from './DiffView';
@@ -460,6 +461,7 @@ function VersionsTab({ onOpenExperiment, newDialog, setNewDialog }: { onOpenExpe
               <div key={c.id}>
                 <div className={`vrow ${sel && !snap ? 'sel' : ''}`} role="option" aria-selected={sel && !snap} tabIndex={0} aria-label={`Class ${c.name}`} style={{ cursor: 'pointer', padding: '6px 8px', fontWeight: 600 }} onClick={() => pick(c.id, '')} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(c.id, ''))}>
                   <div className="row nowrap" style={{ gap: 6 }}>
+                    <ClassIcon cls={c} size={20} decorative />
                     <span className="grow">{c.name}</span>
                     <StatusBadge status={c.status} />
                     <span className="tiny faint">{list.length}</span>

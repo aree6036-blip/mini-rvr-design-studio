@@ -319,7 +319,11 @@ test('Experimental Tank (sample): the full 16-step workflow through the UI', asy
   await shot(page, 'export');
   const files = unzipSync(new Uint8Array(readFileSync((await dl.path())!)));
   const names = Object.keys(files);
-  expect(names).toHaveLength(14);
+  // 14 package files + the class and mastery icon SVGs (ICON-05: 1 class + 3 paths, deduplicated)
+  const iconFiles = names.filter((n) => /\/icons\/.+\.svg$/.test(n));
+  expect(iconFiles.length).toBeGreaterThanOrEqual(1);
+  expect(iconFiles.length).toBeLessThanOrEqual(4);
+  expect(names).toHaveLength(14 + iconFiles.length);
   const folder = names[0]!.split('/')[0]!;
   expect(dl.suggestedFilename()).toBe(`${folder}.zip`);
   const text = (f: string) => strFromU8(files[`${folder}/${f}`]!);
@@ -329,7 +333,7 @@ test('Experimental Tank (sample): the full 16-step workflow through the UI', asy
   expect(manifest.className).toBe(CLASS);
   expect(manifest.sample).toBe(true);
   expect(manifest.source.snapshotId).toBe(snapId);
-  expect(manifest.files).toHaveLength(13);
+  expect(manifest.files).toHaveLength(13 + iconFiles.length);
   for (const f of manifest.files as { path: string; sha256: string; size: number }[]) {
     const bytes = files[`${folder}/${f.path}`]!;
     expect(bytes.length, f.path).toBe(f.size);
