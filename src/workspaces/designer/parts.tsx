@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Archive, BookOpen, Copy, GitBranch, Lock, Plus, Save, Trash2, Undo2, X } from 'lucide-react';
 import type { Ability, Archetype, DesignStatus, Passive, ResearchEntry } from '@/domain/types';
 import { ARCHETYPES, DESIGN_STATUSES, DESIGN_STATUS_LABELS } from '@/domain/types';
-import type { DesignWarning } from '@/domain/validation';
+import { WARNING_CATEGORY_LABELS, type DesignWarning, type WarningCategory } from '@/domain/validation';
 import { createVariant, duplicateEntity, removeEntity, restoreArchived, saveEntity, type Usage } from '@/db/repo';
 import { useTags } from '@/state/data';
 import { useResearch } from '@/state/research';
@@ -262,12 +262,24 @@ export function SourceRefs<T extends Def>({ ed }: { ed: EntityEditor<T> }) {
 export function ValidationList({ warnings }: { warnings: DesignWarning[] }) {
   if (!warnings.length) return <div className="small ok-text">No validation warnings.</div>;
   const order = { error: 0, warning: 1, info: 2 };
+  const sorted = [...warnings].sort((a, b) => order[a.severity] - order[b.severity]);
+  const catOrder = ['invalid', 'incomplete', 'design', 'unsupported', 'discrepancy', 'legacy', 'general'];
+  const groups = catOrder
+    .map((c) => ({ c, items: sorted.filter((w) => (w.category ?? 'general') === c) }))
+    .filter((g) => g.items.length);
   return (
     <div className="warn-list" aria-label="Validation warnings">
-      {[...warnings].sort((a, b) => order[a.severity] - order[b.severity]).map((w) => (
-        <div key={`${w.code}|${w.detailKey}`} className={`warn-item ${w.severity}`}>
-          <Badge tone={w.severity === 'error' ? 'danger' : w.severity === 'warning' ? 'warn' : 'info'}>{w.severity}</Badge>
-          <span>{w.message}</span>
+      {groups.map((g) => (
+        <div key={g.c} className="warn-group" data-category={g.c} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div className="tiny muted" style={{ fontWeight: 600 }}>
+            {g.c === 'general' ? 'General' : WARNING_CATEGORY_LABELS[g.c as WarningCategory]} ({g.items.length})
+          </div>
+          {g.items.map((w) => (
+            <div key={`${w.code}|${w.detailKey}`} className={`warn-item ${w.severity}`}>
+              <Badge tone={w.severity === 'error' ? 'danger' : w.severity === 'warning' ? 'warn' : 'info'}>{w.severity}</Badge>
+              <span>{w.message}</span>
+            </div>
+          ))}
         </div>
       ))}
       <div className="tiny faint">Warnings inform; they never block saving an experimental draft.</div>

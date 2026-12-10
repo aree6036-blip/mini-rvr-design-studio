@@ -159,7 +159,7 @@ export function describeEffect(e: Effect): string {
   return s.replace(/\s+/g, ' ').trim() + '.';
 }
 
-export function generateAbilityDescription(a: Ability): string {
+export function generateAbilityDescription(a: Ability, names: (id: Id) => string = (x) => x): string {
   const head: string[] = [];
   const act = a.activation === 'cast' && isSet(a.castTime) ? `${fmtQ(a.castTime)} cast` : a.activation === 'channel' && isSet(a.channelDuration) ? `${fmtQ(a.channelDuration)} channel` : a.activation.replace('_', ' ');
   head.push(act);
@@ -168,7 +168,7 @@ export function generateAbilityDescription(a: Ability): string {
   if (isSet(a.resourceCost) && a.resourceCost.value > 0) head.push(`${a.resourceCost.value} ${a.resourceType}`);
   const effects = a.effects.map(describeEffect);
   let out = `${head.join(', ')}. ${effects.join(' ')}`.trim();
-  if (a.followUp) out += ` ${describeFollowUp(a, (x) => x)}`;
+  if (a.followUp) out += ` ${describeFollowUp(a, names)}`;
   return out;
 }
 

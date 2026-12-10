@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Archive, Copy, GitBranch, Lock, Plus, Trash2, Undo2 } from 'lucide-react';
 import type { Ability, DesignStatus, WeaponHands, WeaponSet } from '@/domain/types';
-import { DESIGN_STATUSES, DESIGN_STATUS_LABELS, WEAPON_ABILITY_SLOTS, WEAPON_HANDS } from '@/domain/types';
+import { DESIGN_STATUSES, DESIGN_STATUS_LABELS, SUGGESTED_WEAPON_TAGS, WEAPON_ABILITY_SLOTS, WEAPON_HANDS } from '@/domain/types';
 import { newAbility, newWeapon } from '@/domain/factories';
 import { validateWeapon } from '@/domain/validation';
 import { analyzeWeapon } from '@/domain/balance';
@@ -23,6 +23,7 @@ import { SplitLayout, SplitPane } from '@/ui/split';
 import { attempt, toast } from '@/ui/toast';
 import { usageCounts } from '../designer/DesignerFrame';
 import { Section, ValidationList, pathFor } from '../designer/parts';
+import { FreeChips } from '../designer/mechanicsEditors';
 import { MetricsTable, ScenarioSelect, useBalanceContext } from '../designer/balance';
 import { useAutosave } from '../designer/useAutosave';
 import { BuilderDnd, SlotView, type DragData, type DropData, type LibItem } from '../classes/dnd';
@@ -311,6 +312,17 @@ function WeaponEditor({ weapon }: { weapon: WeaponSet }) {
                   </Field>
                   <Field label="Attack range">
                     <QuantityInput ariaLabel="Attack range" disabled={dis} value={w.attackRange} onChange={(q) => ed.update((x) => ({ ...x, attackRange: q }))} />
+                  </Field>
+                </div>
+                <div className="form-grid" style={{ marginTop: 8 }}>
+                  <Field label="Weapon tags" className="span2" hint="Used by weapon conditions, e.g. great_weapon. Suggestions or free text.">
+                    <FreeChips label="Weapon tags" placeholder="Add tag…" disabled={dis} values={w.weaponTags ?? []} suggestions={SUGGESTED_WEAPON_TAGS} onChange={(v) => ed.update((x) => ({ ...x, weaponTags: v }), { coalesce: false })} />
+                  </Field>
+                  <Field label="Main-hand type">
+                    <TextInput ariaLabel="Main-hand type" disabled={dis} value={w.mainHandType ?? ''} placeholder="e.g. sword" onChange={(v) => ed.update((x) => ({ ...x, mainHandType: v }))} />
+                  </Field>
+                  <Field label="Off-hand type">
+                    <TextInput ariaLabel="Off-hand type" disabled={dis} value={w.offHandType ?? ''} placeholder="e.g. shield" onChange={(v) => ed.update((x) => ({ ...x, offHandType: v }))} />
                   </Field>
                 </div>
                 <div className="grid2" style={{ marginTop: 8 }}>

@@ -121,7 +121,7 @@ export function ModifiedValues({ result }: { result: ModificationResult }) {
 }
 
 export const MODIFIER_ORDER_NOTE =
-  'Modifier order: "set" replaces the base value (several different sets conflict; the last passive wins), "add" values are summed, then "percent" values are summed and applied once: final = (base or set + Σadd) × (1 + Σpercent/100). Results below zero clamp to 0 and are flagged. Unknown base values stay unknown. Text changes are listed, not interpreted.';
+  'Modifier order: "set" replaces the base value (several different sets conflict; the last passive wins), "add" values are summed, then "percent" values are summed and applied once, then "multiply" factors are multiplied: final = (base or set + Σadd) × (1 + Σpercent/100) × Πmultiply. Results below zero clamp to 0 and are flagged. Unknown base values stay unknown. Text changes are listed, not interpreted.';
 
 export function passiveNames(abilities: Ability[], passives: Passive[]): (id: string) => string {
   const m = new Map<string, string>([...abilities, ...passives].map((x) => [x.id, x.name]));
